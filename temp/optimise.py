@@ -4,7 +4,7 @@
 The website (index.html) only handles the interface. This file does the
 arranging. Two ways to use it:
 
-  python3 optimise.py serve                 # leave running; the website's Arrange button talks to it
+  python3 optimise.py serve                 # serves the website AND the optimiser; opens http://localhost:8765
   python3 optimise.py request.json          # one-off: reads the file the website downloads
                                             #   -> writes result.json, load that in the website
 
@@ -18,9 +18,11 @@ Needs Python 3.10+. No other packages.
 """
 import argparse
 import json
+import mimetypes
 import os
 import random
 import sys
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from multiprocessing import Pool, cpu_count
 
@@ -469,7 +471,7 @@ def solve(req, steps=None, jobs=None, db_path=DB_PATH):
     return res
 
 
-def serve(port, steps, jobs):
+def serve(port, steps, jobs, open_browser=True):
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code, obj):
             body = json.dumps(obj).encode()
@@ -477,6 +479,7 @@ def serve(port, steps, jobs):
             self.send_header("Content-Type", "application/json")
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Private-Network", "true")   # lets a hosted page reach localhost
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -485,7 +488,18 @@ def serve(port, steps, jobs):
             self._send(204, {})
 
         def do_GET(self):
-            self._send(200, {"ok": True})
+            path = self.path.split("?")[0].lstrip("/") or "index.html"
+            target = os.path.realpath(os.path.join(HERE, path))
+            if target.startswith(HERE + os.sep) and os.path.isfile(target):      # serve the website too
+                body = open(target, "rb").read()
+                self.send_response(200)
+                self.send_header("Content-Type", mimetypes.guess_type(target)[0] or "application/octet-stream")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self._send(404, {"error": "not found"})
 
         def do_POST(self):
             try:
@@ -499,8 +513,11 @@ def serve(port, steps, jobs):
         def log_message(self, *a):
             pass
 
-    print(f"Optimiser listening on http://localhost:{port}  (Ctrl+C to stop)")
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"Open http://localhost:{port}  (website and optimiser, Ctrl+C to stop)")
+    if open_browser:
+        webbrowser.open(f"http://localhost:{port}")
+    server.serve_forever()
 
 
 def main():
@@ -510,9 +527,10 @@ def main():
     ap.add_argument("--steps", type=int)
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--no-browser", action="store_true", help="don't open the website automatically")
     a = ap.parse_args()
     if a.target == "serve":
-        serve(a.port, a.steps, a.jobs)
+        serve(a.port, a.steps, a.jobs, not a.no_browser)
         return
     try:
         res = solve(json.load(open(a.target, encoding="utf-8")), a.steps, a.jobs)

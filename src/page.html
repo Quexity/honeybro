@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Hive Combo Matrices</title>
+<meta name="claude:search" content="A searchable reference of bee hive combos. Each card shows a named honeycomb, its bonus text and a numeric matrix for use in code.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>{{STYLE}}</style>
+<div class="wrap"><aside class="auto"><h2>Arrange</h2>
+<div class="seg" id="how" role="radiogroup" aria-label="How should it arrange?"><label><input type="radio" name="how" value="build"><span>Build for me</span></label><label><input type="radio" name="how" value="fill" checked><span>Fill my hive</span></label><label><input type="radio" name="how" value="reorder"><span>Reorder</span></label></div>
+<p id="about" class="muted"></p><input type="checkbox" id="src" hidden><input type="checkbox" id="mode" hidden><input type="checkbox" id="gtog" hidden>
+<div id="fromhive"><p><b>Bees to include</b></p><div id="mine"></div></div>
+<div id="autob" hidden><p><b>Auto build list</b><br><small class="muted">Required = must be in the hive. Drag the second slider past it for bees you’d like if there’s room after the best combos are placed. All are treated as gifted.</small></p>
+<p class="row"><input id="bq" list="bn" placeholder="Bee name" aria-label="Bee name"><button id="badd">Add</button></p><datalist id="bn"></datalist><div id="bl"></div></div>
+<div id="prefs"><p><b>Priorities</b><br><small class="muted">Add combos or ★ gifted abilities, then drag to rank them. Top matters most.</small></p>
+<p class="row"><input id="cq" list="cn" placeholder="Combo or ★ ability" aria-label="Add a combo or gifted ability"><button id="add">Add</button></p><datalist id="cn"></datalist><ol id="wish"></ol>
+<label class="chk"><input type="checkbox" id="mut" checked> Include mutation combos ☢</label></div>
+<details><summary>Event bees you have</summary><div id="own"></div></details>
+<p><button id="go" class="primary">Arrange</button></p><p id="status" role="status"></p></aside><main><h2>Bees</h2><div id="key" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px;margin-bottom:12px"></div>
+<p class="row"><input id="q" placeholder="Search combo, bee or effect" aria-label="Search"><button id="dl">Download data</button></p><p id="n" class="muted"></p><div id="g"></div></main>
+<aside><h2>Your hive</h2><p class="row bar"><button id="clear">Clear</button><button id="drop" hidden>Done placing</button><label>Slots <input type="number" id="count" min="25" max="50" style="width:52px"></label><button id="edit">Edit shape</button></p>
+<p id="msg" class="muted">Pick a bee on the left, then tap or drag across slots.</p>
+<div id="hive"></div><div id="boosts"></div></aside></div><div id="shade" hidden></div><div id="card" role="dialog" aria-live="polite" aria-labelledby="ttitle" hidden><h2 id="ttitle"></h2><div id="ttext"></div><p id="tbtns"></p></div><button id="replay">Tutorial</button><div id="ghost" hidden></div><div id="tip" hidden></div>
+<script id="worker-src" type="text/plain">{{WORKER}}</script>
+<script>{{SCRIPT}}</script>
