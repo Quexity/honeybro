@@ -1,7 +1,7 @@
 {
- "version": "15ee51b4e947",
+ "version": "23e1ee821dfd",
  "source": "https://hive-combos.mixante.workers.dev/",
- "scrapedAt": "2026-12-18T17:23:57.738Z",
+ "scrapedAt": "2026-12-20T00:16:19.061Z",
  "format": {
   "matrix": "matrix[row][col]; 0 = empty, other numbers are bee ids; cells touch at (row±2,col) and (row±1,col±1)",
   "gifted": "per hex in row-major order, 1 = that bee must be gifted",
@@ -372,6 +372,7 @@
    "id": "HC302",
    "name": "Jugglers",
    "effects": [
+    "+1 Lob Bounce",
     "Fetch lobs Buzz Bomb"
    ],
    "matrix": [
@@ -400,8 +401,8 @@
    "color": "#f3492d",
    "reward": {
     "Type": "AtomicTreat",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -470,8 +471,8 @@
    "color": "#6eff60",
    "reward": {
     "Type": "Oil",
-    "Category": "Eggs",
-    "Amount": 3
+    "Amount": 3,
+    "Category": "Eggs"
    }
   },
   {
@@ -635,8 +636,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "Glitter",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -671,8 +672,8 @@
    "color": "#ffffff",
    "reward": {
     "Type": "TropicalDrink",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -930,8 +931,8 @@
    "color": "#ff82c8",
    "reward": {
     "Type": "StarJelly",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -1196,8 +1197,8 @@
    "color": "#ff9632",
    "reward": {
     "Type": "Stinger",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -1232,8 +1233,8 @@
    "color": "#bda4ff",
    "reward": {
     "Type": "FieldDice",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -1265,8 +1266,8 @@
    "color": "#ff82c8",
    "reward": {
     "Type": "Strawberry",
-    "Category": "Eggs",
-    "Amount": 50
+    "Amount": 50,
+    "Category": "Eggs"
    }
   },
   {
@@ -1390,8 +1391,8 @@
    "color": "#f3492d",
    "reward": {
     "Type": "Micro-Converter",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -1505,8 +1506,8 @@
    "color": "#ffdd33",
    "reward": {
     "Type": "BlueExtract",
-    "Category": "Eggs",
-    "Amount": 2
+    "Amount": 2,
+    "Category": "Eggs"
    }
   },
   {
@@ -1652,8 +1653,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "StarJelly",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -1780,6 +1781,7 @@
    "id": "HC341",
    "name": "Leader's Wish",
    "effects": [
+    "x1.2 Tool Pollen",
     "Every 40th Collector Swing spawns a Shooting Star"
    ],
    "matrix": [
@@ -1854,6 +1856,7 @@
    "id": "HC343",
    "name": "Mischief Maker",
    "effects": [
+    "+1 Lob Bounce",
     "Defeating an enemy on a field lobs a Red Bomb"
    ],
    "matrix": [
@@ -1950,8 +1953,8 @@
    "color": "#ff82c8",
    "reward": {
     "Type": "Enzymes",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -2244,8 +2247,8 @@
    "color": "#bda4ff",
    "reward": {
     "Type": "Oil",
-    "Category": "Eggs",
-    "Amount": 3
+    "Amount": 3,
+    "Category": "Eggs"
    }
   },
   {
@@ -2553,8 +2556,8 @@
    "color": "#bda4ff",
    "reward": {
     "Type": "Stinger",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -2941,8 +2944,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "Stinger",
-    "Category": "Eggs",
-    "Amount": 10
+    "Amount": 10,
+    "Category": "Eggs"
    }
   },
   {
@@ -3251,8 +3254,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "Glue",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -3287,8 +3290,8 @@
    "color": "#ffffff",
    "reward": {
     "Type": "BlueExtract",
-    "Category": "Eggs",
-    "Amount": 3
+    "Amount": 3,
+    "Category": "Eggs"
    }
   },
   {
@@ -3392,8 +3395,8 @@
    "color": "#6eff60",
    "reward": {
     "Type": "AtomicTreat",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -3488,7 +3491,8 @@
    "id": "HC390",
    "name": "Forest Fire",
    "effects": [
-    "Bear Morphs grant +25% Unique Instant Conversion"
+    "Bear Morphs grant +25% Unique Instant Conversion",
+    "Bear Morph grants +25% Flame Pollen"
    ],
    "matrix": [
     [
@@ -4160,8 +4164,8 @@
    "color": "#bda4ff",
    "reward": {
     "Type": "Micro-Converter",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -4239,8 +4243,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "BlackBalloon",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -4544,8 +4548,8 @@
    "color": "#ff82c8",
    "reward": {
     "Type": "BlueExtract",
-    "Category": "Eggs",
-    "Amount": 3
+    "Amount": 3,
+    "Category": "Eggs"
    }
   },
   {
@@ -4581,8 +4585,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "Stinger",
-    "Category": "Eggs",
-    "Amount": 10
+    "Amount": 10,
+    "Category": "Eggs"
    }
   },
   {
@@ -4726,8 +4730,8 @@
    "color": "#6eff60",
    "reward": {
     "Type": "Stinger",
-    "Category": "Eggs",
-    "Amount": 10
+    "Amount": 10,
+    "Category": "Eggs"
    }
   },
   {
@@ -4876,8 +4880,12 @@
    "name": "Better Off Alone",
    "effects": [
     "+10% Pollen",
+    "+10% Red Pollen",
+    "+10% White Pollen",
+    "+10% Blue Pollen",
     "+10% Capacity",
-    "+10% Convert Rate"
+    "+10% Convert Rate",
+    "+10% Unique Instant Conversion"
    ],
    "matrix": [
     [
@@ -5013,8 +5021,8 @@
    "id": "HC432",
    "name": "Bounce Brigade",
    "effects": [
-    "+20% Lob Pollen",
-    "Lobs bounce once"
+    "+2 Lob Bounces",
+    "+20% Lob Pollen"
    ],
    "matrix": [
     [
@@ -5051,7 +5059,7 @@
    "id": "HC433",
    "name": "Boundary Bouncers",
    "effects": [
-    "+20% Lob Ability Pollen",
+    "+20% Lob Pollen",
     "Lobs bounce back into fields"
    ],
    "matrix": [
@@ -5198,8 +5206,8 @@
    "color": "#ff82c8",
    "reward": {
     "Type": "Stinger",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -5236,8 +5244,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "Micro-Converter",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -5342,15 +5350,15 @@
    "color": "#3b8ed1",
    "reward": {
     "Type": "AtomicTreat",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
    "id": "HC441",
    "name": "Petals in the Wind",
    "effects": [
-    "Blooms have a 10%-100% chance to lob White Boost. Chance increases with Bloom Level."
+    "Blooms have a 5%-75% chance to lob White Boost. Chance increases with Bloom Level."
    ],
    "matrix": [
     [
@@ -5527,8 +5535,8 @@
    "color": "#ff82c8",
    "reward": {
     "Type": "AtomicTreat",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -5565,8 +5573,8 @@
    "color": "#4bf6e0",
    "reward": {
     "Type": "Whirligig",
-    "Category": "Eggs",
-    "Amount": 5
+    "Amount": 5,
+    "Category": "Eggs"
    }
   },
   {
@@ -5838,8 +5846,8 @@
    "color": "#bda4ff",
    "reward": {
     "Type": "BlackBalloon",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -5946,8 +5954,8 @@
    "color": "#ffffff",
    "reward": {
     "Type": "BloomShaker",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -6049,8 +6057,8 @@
    "color": "#6eff60",
    "reward": {
     "Type": "CausticWax",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -6335,8 +6343,8 @@
    "color": "#3b8ed1",
    "reward": {
     "Type": "JellyBeans",
-    "Category": "Eggs",
-    "Amount": 3
+    "Amount": 3,
+    "Category": "Eggs"
    }
   },
   {
@@ -6420,7 +6428,7 @@
    "name": "Pentamarks",
    "effects": [
     "+5% Mark Ability Pollen",
-    "Catching 5 of more Marks in a Triangulate spawns a Shooting Star"
+    "Catching 5 or more Marks in a Triangulate spawns a Shooting Star"
    ],
    "matrix": [
     [
@@ -6610,7 +6618,7 @@
    "effects": [
     "x1.1 Capacity",
     "Haste grants +5% Pollen per Stack",
-    "-50% Haste Duration"
+    "x0.5 Haste Duration"
    ],
    "matrix": [
     [
@@ -6981,8 +6989,8 @@
    "color": "#ffffff",
    "reward": {
     "Type": "Enzymes",
-    "Category": "Eggs",
-    "Amount": 3
+    "Amount": 3,
+    "Category": "Eggs"
    }
   },
   {
@@ -7046,6 +7054,8 @@
    "name": "Trampoline",
    "effects": [
     "+10% White Pollen",
+    "+10% Lob Pollen",
+    "+10% Triangulate Pollen",
     "Lobs bounce off of Triangulates"
    ],
    "matrix": [
@@ -7264,8 +7274,8 @@
    "color": "#ff82c8",
    "reward": {
     "Type": "PurplePotion",
-    "Category": "Eggs",
-    "Amount": 1
+    "Amount": 1,
+    "Category": "Eggs"
    }
   },
   {
@@ -7383,9 +7393,9 @@
    "id": "HC494",
    "name": "White Out",
    "effects": [
-    "+10% Unique Instant Triangulate Conversion",
+    "+20% Unique Instant Triangulate Conversion",
     "+20% Unique Instant Bomb Conversion",
-    "Catching a lobbed Bomb has a 10% chance to lob White Boost"
+    "Catching a lobbed Bomb has a 5% chance to lob White Boost"
    ],
    "matrix": [
     [
@@ -7421,8 +7431,8 @@
    "id": "HC495",
    "name": "Out Of Reach",
    "effects": [
-    "+25% Lob Ability Pollen",
-    "Token Link no longer collect's Tokens",
+    "+25% Lob Pollen",
+    "Token Link no longer collects Tokens",
     "Token Link lobs Buzz Bomb+ twice"
    ],
    "matrix": [
@@ -7736,6 +7746,82 @@
    "reward": {
     "Type": "Micro-Converter",
     "Amount": 5,
+    "Category": "Eggs"
+   }
+  },
+  {
+   "id": "HC503",
+   "name": "Lobflation",
+   "effects": [
+    "+25% Lob Size"
+   ],
+   "matrix": [
+    [
+     0,
+     30
+    ],
+    [
+     18,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     30,
+     0
+    ]
+   ],
+   "gifted": [
+    0,
+    0,
+    0
+   ],
+   "mutation": null,
+   "color": "#3b8ed1",
+   "reward": {
+    "Type": "WhiteBalloon",
+    "Amount": 1,
+    "Category": "Eggs"
+   }
+  },
+  {
+   "id": "HC504",
+   "name": "Cool Catchers",
+   "effects": [
+    "+1 Lob Bounce",
+    "+10% Lob Size",
+    "-10% Lob Speed"
+   ],
+   "matrix": [
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     43,
+     0
+    ]
+   ],
+   "gifted": [
+    0,
+    0,
+    0
+   ],
+   "mutation": null,
+   "color": "#6eff60",
+   "reward": {
+    "Type": "JellyBeans",
+    "Amount": 3,
     "Category": "Eggs"
    }
   }

@@ -1,21 +1,22 @@
 # Hive combos
 
+Open `standalone.html` (double-click it). That's it: no server, no Python. Arrange runs inside the page.
+
 | Path | What it is |
 |---|---|
 | `data/combos.json` | The database: every bee and combo. Update this when the game changes. |
 | `src/page.html`, `src/style.css`, `src/js/*.js` | The website, split by job. **Edit these**, not `index.html`. |
-| `build.py` | Builds `index.html` and `standalone.html` from `src/`. Run it after editing. |
-| `optimise.py` | The arranger, and a small server for the website. Python 3.10+, no packages. |
+| `src/worker.js` | The optimiser (fill, build, reorder). Runs in a Web Worker, so the page stays responsive. |
+| `build.py` | Builds `index.html` and `standalone.html` from `src/` and `data/`. Run it after any edit. |
 | `scrape.js` + `import_scrape.py` | Console script that collects the live site's data, and the importer that turns it into `data/combos.json`. |
 | `tests/smoke.py` | Quick end-to-end check (optional, needs playwright). |
 
-## Running it
-`python3 optimise.py serve` serves the website and the optimiser together and opens http://localhost:8765. Nothing else to start.
-
-Hosting the site elsewhere (Vercel, GitHub Pages)? Upload `index.html` and `data/`, or just `standalone.html`. There, Arrange falls back to a file route: download the request, run `python3 optimise.py hive-request.json`, load `hive-result.json` back into the page.
-
-`--steps` (search length) and `--jobs` (parallel workers, default all cores) tune the search. The same request with the same settings always gives the same result.
+## Workflow
+- Changed the website or optimiser: edit the file in `src/`, run `python3 build.py`.
+- Game updated: run `scrape.js` on the live site, then `python3 import_scrape.py hive-scrape.json`, then `python3 build.py`.
+- Hosting: upload `standalone.html` on its own, or `index.html` + `data/` (needs a web server to read the JSON).
 
 ## Notes
-- Combos marked ☢ need every bee in them to be mutated. The site doesn't track mutations, so they're off by default; tick **Include mutation combos** to count and use them.
+- Four copies of the search run in parallel and the best result wins. Settings are fixed, so the same request always gives the same result.
+- Combos marked ☢ need every bee in them to be mutated. They're counted by default; untick **Include mutation combos** to ignore them.
 - Combos that need gifted bees are treated as if you have them gifted.

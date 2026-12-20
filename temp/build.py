@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Builds index.html and standalone.html from the files in src/.
+src/worker.js is the optimiser (runs in a Web Worker inside the page).
 
 Edit src/page.html (markup), src/style.css, or one of src/js/*.js (loaded in filename order,
 all inside one function), then run:  python3 build.py
@@ -9,7 +10,7 @@ import glob, json, os
 here = os.path.dirname(os.path.abspath(__file__))
 read = lambda *p: open(os.path.join(here, *p), encoding="utf-8").read()
 js = "".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(os.path.join(here, "src", "js", "*.js"))))
-html = read("src", "page.html").replace("{{STYLE}}", read("src", "style.css")).replace("{{SCRIPT}}", js)
+html = read("src", "page.html").replace("{{STYLE}}", read("src", "style.css")).replace("{{WORKER}}", read("src", "worker.js")).replace("{{SCRIPT}}", js)
 open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(html)
 
 data = json.dumps(json.loads(read("data", "combos.json")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
