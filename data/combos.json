@@ -1,7 +1,7 @@
 {
- "version": "23e1ee821dfd",
+ "version": "316d6bb064e6",
  "source": "https://hive-combos.mixante.workers.dev/",
- "scrapedAt": "2026-12-20T00:16:19.061Z",
+ "scrapedAt": "2026-12-20T11:16:13.680Z",
  "format": {
   "matrix": "matrix[row][col]; 0 = empty, other numbers are bee ids; cells touch at (row±2,col) and (row±1,col±1)",
   "gifted": "per hex in row-major order, 1 = that bee must be gifted",
@@ -2853,18 +2853,19 @@
    ],
    "matrix": [
     [
-     22
-    ],
-    [
+     22,
      0
     ],
     [
+     0,
      31
     ],
     [
+     0,
      0
     ],
     [
+     0,
      15
     ]
    ],
@@ -3667,18 +3668,19 @@
    ],
    "matrix": [
     [
-     29
-    ],
-    [
+     29,
      0
     ],
     [
+     0,
      14
     ],
     [
+     0,
      0
     ],
     [
+     0,
      21
     ]
    ],
@@ -4879,13 +4881,16 @@
    "id": "HC428",
    "name": "Better Off Alone",
    "effects": [
-    "+10% Pollen",
-    "+10% Red Pollen",
-    "+10% White Pollen",
-    "+10% Blue Pollen",
-    "+10% Capacity",
-    "+10% Convert Rate",
-    "+10% Unique Instant Conversion"
+    "+5% Pollen",
+    "+5% Red Pollen",
+    "+5% White Pollen",
+    "+5% Blue Pollen",
+    "+5% Capacity",
+    "+5% Convert Rate",
+    "+5% Convert Rate At Hive",
+    "+5% Honey At Hive",
+    "+5% Honey From Tokens",
+    "+5% Unique Instant Conversion"
    ],
    "matrix": [
     [
@@ -5059,8 +5064,8 @@
    "id": "HC433",
    "name": "Boundary Bouncers",
    "effects": [
-    "+20% Lob Pollen",
-    "Lobs bounce back into fields"
+    "+1 Lob Field Boundary Bounce",
+    "+20% Lob Pollen"
    ],
    "matrix": [
     [
@@ -5928,6 +5933,7 @@
    "id": "HC456",
    "name": "Rascal Traps",
    "effects": [
+    "+1 Lob Field Boundary Bounce",
     "+10% Red Bomb Pollen",
     "Blooms lob Red Bomb"
    ],
@@ -6000,18 +6006,19 @@
    ],
    "matrix": [
     [
-     29
-    ],
-    [
+     29,
      0
     ],
     [
+     0,
      18
     ],
     [
+     0,
      0
     ],
     [
+     0,
      10
     ]
    ],
@@ -6065,7 +6072,7 @@
    "id": "HC460",
    "name": "Cosmic Coconuts",
    "effects": [
-    "Catching a Coconut spawns a Shooting Star"
+    "Catching a Coconut has a 50% chance to spawn a Shooting Star"
    ],
    "matrix": [
     [
@@ -6281,6 +6288,7 @@
    "id": "HC466",
    "name": "Liquid Gold",
    "effects": [
+    "+1 Lob Field Boundary Bounce",
     "Golden Bubbles lob Honey Gift"
    ],
    "matrix": [
@@ -6665,8 +6673,10 @@
    "id": "HC476",
    "name": "Forever Young",
    "effects": [
-    "Basic Bees lob Inspire when gathering",
-    "x0.75 Pollen"
+    "Gifted Basic Bees with Ability Rate Mutations lob Inspire when gathering",
+    "x0.75 Pollen",
+    "x0.75 Inspire Duration",
+    "x0.75 Lob Size"
    ],
    "matrix": [
     [
@@ -7053,8 +7063,7 @@
    "id": "HC485",
    "name": "Trampoline",
    "effects": [
-    "+10% White Pollen",
-    "+10% Lob Pollen",
+    "+1 Lob Field Boundary Bounce",
     "+10% Triangulate Pollen",
     "Lobs bounce off of Triangulates"
    ],
@@ -7822,6 +7831,99 @@
    "reward": {
     "Type": "JellyBeans",
     "Amount": 3,
+    "Category": "Eggs"
+   }
+  },
+  {
+   "id": "HC505",
+   "name": "Dazzling Drain",
+   "effects": [
+    "Diamond Drain lobs 3 Blue Bomb+",
+    "Diamond Drain lobs 3 Buzz Bomb+",
+    "Diamond Drain lobs 3 Inspires"
+   ],
+   "matrix": [
+    [
+     30,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     25,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     35,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     25
+    ]
+   ],
+   "gifted": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "mutation": null,
+   "color": "#ffdd33",
+   "reward": {
+    "Type": "Glitter",
+    "Amount": 1,
+    "Category": "Eggs"
+   }
+  },
+  {
+   "id": "HC506",
+   "name": "Fleeting Marks",
+   "effects": [
+    "+1 Max Pollen Mark Stacks",
+    "+1 Max Honey Mark Stacks",
+    "x0.75 Pollen Mark Duration",
+    "x0.75 Honey Mark Duration"
+   ],
+   "matrix": [
+    [
+     0,
+     0,
+     35
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     23,
+     0,
+     6
+    ],
+    [
+     0,
+     32,
+     0
+    ]
+   ],
+   "gifted": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mutation": null,
+   "color": "#ff9632",
+   "reward": {
+    "Type": "Whirligig",
+    "Amount": 20,
     "Category": "Eggs"
    }
   }
