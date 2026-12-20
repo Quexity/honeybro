@@ -2,7 +2,7 @@
 // Input  {req, db, seed, steps}   req = what the page sends (mode, slots, hive, priorities, ...)
 // Output {score, result} or {error}. Same request + same seed + same steps always gives the same answer.
 const BASE = 0.05;     // value of any combo you didn't prioritise
-const DECAY = 0.7;     // each step down your priority list is worth 70% of the one above
+const DECAY = 0.8;     // each step down the list is worth 80% of the one above
 const NEI = [[-2, 0], [2, 0], [-1, 1], [1, 1], [-1, -1], [1, -1]];
 
 class UserError extends Error {}
@@ -31,7 +31,7 @@ function rng(seed) {   // mulberry32
 // ---------------------------------------------------------------- database
 let cache = null;
 function model(db) {
-  if (cache && cache.version === db.version) return cache;
+  if (cache && cache.version === db.version && cache.rk === JSON.stringify(db.rankings)) return cache;
   const bees = {};
   for (const k in db.bees) bees[+k] = db.bees[k];
   const events = new Set(Object.keys(bees).filter(k => bees[k].rarity === 'event').map(Number));
@@ -51,14 +51,18 @@ function model(db) {
       P.push({ i, m, k, count, evk: [...new Set(k.filter(x => events.has(x)))] });
     }
   });
-  return cache = { version: db.version, bees, events, combos: db.combos, shapes, P };
+  return cache = { version: db.version, rk: JSON.stringify(db.rankings), rankings: db.rankings, bees, events, combos: db.combos, shapes, P };
 }
 
-const priorityOrder = req => {   // gifted abilities only count when not reordering
+function priorityOrder(M, req) {   // your priorities first, then the colour's ranking (db.rankings), then nothing
   const wish = req.priorities || [];
   const gifted = req.mode !== 'reorder' && wish.some(t => typeof t === 'string');
-  return wish.filter(t => gifted || typeof t !== 'string');
-};
+  const mine = wish.filter(t => gifted || typeof t !== 'string');
+  const idx = {};
+  M.combos.forEach((c, i) => idx[c.id] = i);
+  const ranked = ((M.rankings || {})[req.colour] || []).map(id => idx[id]).filter(i => i !== undefined && !mine.includes(i));
+  return [...mine, ...ranked];
+}
 
 function mark(hive, need) {      // 0 = a bee you placed, 1 = one the optimiser chose
   const left = { ...need };
@@ -83,7 +87,7 @@ function runFill(M, req, seed, steps) {
   if (wanted > slots) throw new UserError(`You need ${wanted} bees but only have ${slots} slots.`);
 
   const val = M.combos.map(() => BASE), g = {};
-  priorityOrder(req).forEach((t, r) => {
+  priorityOrder(M, req).forEach((t, r) => {
     if (typeof t === 'string') g[+t.slice(1)] = DECAY ** r;
     else val[t] = BASE + DECAY ** r;
   });
@@ -227,7 +231,7 @@ function runReorder(M, req, seed, steps) {
   if (!Object.keys(pool).length) return unchanged(locked.size ? 'Every placed bee is already in a combo.' : 'Place your bees in the hive first.');
 
   const val = M.combos.map(() => BASE);
-  priorityOrder(req).forEach((t, r) => { if (typeof t !== 'string') val[t] = BASE + DECAY ** r; });
+  priorityOrder(M, req).forEach((t, r) => { if (typeof t !== 'string') val[t] = BASE + DECAY ** r; });
   const allowMut = !!req.includeMutation;
   const usable = M.P.filter(p => !have.has(p.i) && p.m.every(m => A[m] && !locked.has(m)) && (allowMut || !M.combos[p.i].mutation) &&
     Object.entries(p.count).every(([k, c]) => (pool[k] || 0) >= c));

@@ -106,7 +106,8 @@ input[type=range]{padding:0;border:0;background:none;box-shadow:none;accent-colo
 </style>
 <div class="wrap"><aside class="auto"><h2>Arrange</h2>
 <div class="seg" id="how" role="radiogroup" aria-label="How should it arrange?"><label><input type="radio" name="how" value="build"><span>Build for me</span></label><label><input type="radio" name="how" value="fill" checked><span>Fill my hive</span></label><label><input type="radio" name="how" value="reorder"><span>Reorder</span></label></div>
-<p id="about" class="muted"></p><input type="checkbox" id="src" hidden><input type="checkbox" id="mode" hidden><input type="checkbox" id="gtog" hidden>
+<p id="about" class="muted"></p>
+<p id="colw"><label>Hive colour <select id="col"><option value="red">Red</option><option value="blue">Blue</option><option value="white">White</option></select></label></p><input type="checkbox" id="src" hidden><input type="checkbox" id="mode" hidden><input type="checkbox" id="gtog" hidden>
 <div id="fromhive"><p><b>Bees to include</b></p><div id="mine"></div></div>
 <div id="autob" hidden><p><b>Auto build list</b><br><small class="muted">Required = must be in the hive. Drag the second slider past it for bees you’d like if there’s room after the best combos are placed. All are treated as gifted.</small></p>
 <p class="row"><input id="bq" list="bn" placeholder="Bee name" aria-label="Bee name"><button id="badd">Add</button></p><datalist id="bn"></datalist><div id="bl"></div></div>
@@ -123,7 +124,7 @@ input[type=range]{padding:0;border:0;background:none;box-shadow:none;accent-colo
 // Input  {req, db, seed, steps}   req = what the page sends (mode, slots, hive, priorities, ...)
 // Output {score, result} or {error}. Same request + same seed + same steps always gives the same answer.
 const BASE = 0.05;     // value of any combo you didn't prioritise
-const DECAY = 0.7;     // each step down your priority list is worth 70% of the one above
+const DECAY = 0.8;     // each step down the list is worth 80% of the one above
 const NEI = [[-2, 0], [2, 0], [-1, 1], [1, 1], [-1, -1], [1, -1]];
 
 class UserError extends Error {}
@@ -152,7 +153,7 @@ function rng(seed) {   // mulberry32
 // ---------------------------------------------------------------- database
 let cache = null;
 function model(db) {
-  if (cache && cache.version === db.version) return cache;
+  if (cache && cache.version === db.version && cache.rk === JSON.stringify(db.rankings)) return cache;
   const bees = {};
   for (const k in db.bees) bees[+k] = db.bees[k];
   const events = new Set(Object.keys(bees).filter(k => bees[k].rarity === 'event').map(Number));
@@ -172,14 +173,18 @@ function model(db) {
       P.push({ i, m, k, count, evk: [...new Set(k.filter(x => events.has(x)))] });
     }
   });
-  return cache = { version: db.version, bees, events, combos: db.combos, shapes, P };
+  return cache = { version: db.version, rk: JSON.stringify(db.rankings), rankings: db.rankings, bees, events, combos: db.combos, shapes, P };
 }
 
-const priorityOrder = req => {   // gifted abilities only count when not reordering
+function priorityOrder(M, req) {   // your priorities first, then the colour's ranking (db.rankings), then nothing
   const wish = req.priorities || [];
   const gifted = req.mode !== 'reorder' && wish.some(t => typeof t === 'string');
-  return wish.filter(t => gifted || typeof t !== 'string');
-};
+  const mine = wish.filter(t => gifted || typeof t !== 'string');
+  const idx = {};
+  M.combos.forEach((c, i) => idx[c.id] = i);
+  const ranked = ((M.rankings || {})[req.colour] || []).map(id => idx[id]).filter(i => i !== undefined && !mine.includes(i));
+  return [...mine, ...ranked];
+}
 
 function mark(hive, need) {      // 0 = a bee you placed, 1 = one the optimiser chose
   const left = { ...need };
@@ -204,7 +209,7 @@ function runFill(M, req, seed, steps) {
   if (wanted > slots) throw new UserError(`You need ${wanted} bees but only have ${slots} slots.`);
 
   const val = M.combos.map(() => BASE), g = {};
-  priorityOrder(req).forEach((t, r) => {
+  priorityOrder(M, req).forEach((t, r) => {
     if (typeof t === 'string') g[+t.slice(1)] = DECAY ** r;
     else val[t] = BASE + DECAY ** r;
   });
@@ -348,7 +353,7 @@ function runReorder(M, req, seed, steps) {
   if (!Object.keys(pool).length) return unchanged(locked.size ? 'Every placed bee is already in a combo.' : 'Place your bees in the hive first.');
 
   const val = M.combos.map(() => BASE);
-  priorityOrder(req).forEach((t, r) => { if (typeof t !== 'string') val[t] = BASE + DECAY ** r; });
+  priorityOrder(M, req).forEach((t, r) => { if (typeof t !== 'string') val[t] = BASE + DECAY ** r; });
   const allowMut = !!req.includeMutation;
   const usable = M.P.filter(p => !have.has(p.i) && p.m.every(m => A[m] && !locked.has(m)) && (allowMut || !M.combos[p.i].mutation) &&
     Object.entries(p.count).every(([k, c]) => (pool[k] || 0) >= c));
@@ -411,7 +416,7 @@ if (typeof module !== 'undefined') module.exports = { solveJob };
 <script>
 async function loadData(){
  if(window.HIVE_DATA)return window.HIVE_DATA;
- try{const r=await fetch('data/combos.json');if(r.ok)return await r.json()}catch(e){}
+ try{const r=await fetch('data/combos.json');if(r.ok){const d=await r.json();try{const k=await fetch('data/rankings.json');if(k.ok)d.rankings=await k.json()}catch(e){}return d}}catch(e){}
  return new Promise(done=>{const box=document.createElement('div');box.id='dataload';
   box.innerHTML='<div><h2>Choose combos.json</h2><p>Browsers can’t read <code>data/combos.json</code> when the page is opened as a file. Either choose it here, or run <code>python3 -m http.server</code> in this folder and open <code>http://localhost:8000</code>.</p><input type="file" accept=".json"></div>';
   box.querySelector('input').onchange=e=>e.target.files[0].text().then(t=>{box.remove();done(JSON.parse(t))});document.body.append(box)})}
@@ -422,8 +427,9 @@ const v=[[x-32,y],[x-16,y-28],[x+16,y-28],[x+32,y],[x+16,y+28],[x-16,y+28]];
 p+=`<polygon data-k="${k}" data-r="${i}" data-c="${j}" class="${b.rarity}" stroke="#777" points="${v.join(' ')}"/><text data-name="${k}" x="${x}" y="${y+4}" text-anchor="middle">${b.name}</text><image data-img="${k}" href="${b.image}" x="${x-20}" y="${y-20}" width="40" height="40" pointer-events="none"/>`}));
 return `<svg width="${W}" viewBox="0 0 ${W} ${c.matrix.length*28+32}">${p}</svg>`}
 const fx=c=>c.effects.map(e=>'[Hive Bonus] '+e).join('<br>');
+const rankLine=c=>{const t=['red','blue','white'].map(k=>{const r=((D.rankings||{})[k]||[]).indexOf(c.id);return r>=0?k[0].toUpperCase()+k.slice(1)+' #'+(r+1):''}).filter(Boolean);return t.length?`<small>${t.join(' · ')}</small>`:''};
 const cards=D.combos.map(c=>{const e=document.createElement('div');e.className='c';
-e.innerHTML=`<h2>${c.name}</h2><div>${fx(c)}</div>${c.mutation?`<small>☢ Requires ${c.mutation} Mutation</small>`:''}${hive(c)}`;
+e.innerHTML=`<h2>${c.name}</h2><div>${fx(c)}</div>${c.mutation?`<small>☢ Requires ${c.mutation} Mutation</small>`:''}${rankLine(c)}${hive(c)}`;
 e.dataset.s=[c.id,c.name,...c.effects,c.mutation||'',...c.matrix.flat().filter(k=>k).map(k=>D.bees[k].name)].join(' ').toLowerCase();g.append(e);return e});
 document.getElementById('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='hive-combos.json';a.click()};
 function f(){let n=0;cards.forEach(e=>{e.hidden=!e.dataset.s.includes(q.value.toLowerCase());n+=!e.hidden});document.getElementById('n').textContent=n+' of '+cards.length+' combos'}
@@ -526,8 +532,10 @@ $('cn').innerHTML=D.combos.map(c=>`<option value="${c.name}">`).join('');
 const mine=()=>{const c={};H.forEach((k,n)=>k&&!F[n]&&(c[k]=(c[k]||0)+1));return c};
 const gname=k=>D.bees[k].name+' ('+D.bees[k].gift+')';
 const isGift=t=>typeof t==='string';
-function values(){const on=$('gtog').checked&&!$('mode').checked,order=wish.filter(t=>on||!isGift(t)),v=D.combos.map(()=>.05);
- order.forEach((t,r)=>{if(!isGift(t))v[t]=.05+.7**r});return v}
+function values(){   // your priorities first, then the chosen colour's ranking, then everything else
+ const on=$('gtog').checked&&!$('mode').checked,mine=wish.filter(t=>on||!isGift(t)),idx={};D.combos.forEach((c,i)=>idx[c.id]=i);
+ const ranked=((D.rankings||{})[$('col').value]||[]).map(id=>idx[id]).filter(i=>i!==undefined&&!mine.includes(i)),v=D.combos.map(()=>.05);
+ [...mine,...ranked].forEach((t,r)=>{if(!isGift(t))v[t]=.05+.8**r});return v}
 function wishes(){$('gtog').checked=wish.some(isGift);const off=$('mode').checked;
  $('wish').innerHTML=wish.map(t=>`<li data-i="${t}" tabindex="0"${isGift(t)&&off?' class="dim" title="Not used when reordering"':''}><span aria-hidden="true">⠿</span><span class="name">${isGift(t)?'★ Gifted '+D.bees[t.slice(1)].name+' <small>'+D.bees[t.slice(1)].gift+'</small>':D.combos[t].name}</span><button data-x="${t}" aria-label="Remove">✕</button></li>`).join('');draw()}
 let drag=null;
@@ -549,7 +557,7 @@ $('wish').onclick=e=>{if(!e.target.dataset.x)return;wish=wish.filter(t=>t!==tok(
 const WORKERS=4,STEPS={fill:20000,build:20000,reorder:4500};   // fixed, so the same request always gives the same result
 function request(){
  return {version:1,mode:document.querySelector('[name=how]:checked').value,slots:A.map(Number),hive:[...H],auto:[...F],
-  priorities:[...wish],ownedEvents:[...document.querySelectorAll('[data-own]:checked')].map(e=>+e.dataset.own),buildList:blist,includeMutation:$('mut').checked,
+  priorities:[...wish],ownedEvents:[...document.querySelectorAll('[data-own]:checked')].map(e=>+e.dataset.own),colour:$('col').value,buildList:blist,includeMutation:$('mut').checked,
   active:shown.map(p=>({combo:p.i,cells:p.m})),seed:1}}
 function applyResult(r){
  H=r.hive;F=r.auto;pref=(r.picked||[]).map(p=>p.combo+':'+p.cells.join());release();draw();$('status').textContent=r.status}
@@ -619,7 +627,7 @@ let steps=[],at=0,frame=0;
 const events_=$('own').parentElement,hivePanel=$('hive').closest('aside');
 const placeStep=text=>({place:true,title:'Add only the bees you 100% need',text,els:()=>narrow()?[$('key'),$('hive')]:[$('key'),hivePanel],done:'Done'});
 const HOW='Click or tap a bee in the list, then tap or drag across hive slots to place lots at once. You can also drag one bee straight onto a slot. ';
-const PRI=(events)=>({title:events?'Priorities and event bees':'Priorities',text:'Search for combos or ★ gifted abilities and add them, then drag to rank them with your favourite at the top.'+(events?' Untick any event bees you don’t have.':''),els:()=>events?[$('col').closest('p'),$('prefs'),events_]:[$('col').closest('p'),$('prefs')],open:events?events_:null,done:'Done'});
+const PRI=(events)=>({title:events?'Priorities and event bees':'Priorities',text:'Choose your hive colour. Then search for combos or ★ gifted abilities and add them, then drag to rank them with your favourite at the top. These go ahead of the built-in colour ranking.'+(events?' Untick any event bees you don’t have.':''),els:()=>events?[$('col').closest('p'),$('prefs'),events_]:[$('col').closest('p'),$('prefs')],open:events?events_:null,done:'Done'});
 const GO={title:'Arrange!',text:'Press the big button and wait.',els:()=>[$('go')]};
 const BUILD=[{title:'Your bee list',text:'Search for a bee, press Add, then set <b>Required</b>: how many must be in the hive. Drag the second slider past it for <b>Preferred</b> bees you’d like if there’s room left after the best combos. Every bee here is treated as gifted.',els:()=>[$('autob')],done:'Done'},PRI(true),GO];
 const FILL=[placeStep(HOW+'Add only the bees you 100% want, such as gifted bees or your Tadpole and Buoyant count.'),PRI(true),GO];

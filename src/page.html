@@ -4,7 +4,8 @@
 <style>{{STYLE}}</style>
 <div class="wrap"><aside class="auto"><h2>Arrange</h2>
 <div class="seg" id="how" role="radiogroup" aria-label="How should it arrange?"><label><input type="radio" name="how" value="build"><span>Build for me</span></label><label><input type="radio" name="how" value="fill" checked><span>Fill my hive</span></label><label><input type="radio" name="how" value="reorder"><span>Reorder</span></label></div>
-<p id="about" class="muted"></p><input type="checkbox" id="src" hidden><input type="checkbox" id="mode" hidden><input type="checkbox" id="gtog" hidden>
+<p id="about" class="muted"></p>
+<p id="colw"><label>Hive colour <select id="col"><option value="red">Red</option><option value="blue">Blue</option><option value="white">White</option></select></label></p><input type="checkbox" id="src" hidden><input type="checkbox" id="mode" hidden><input type="checkbox" id="gtog" hidden>
 <div id="fromhive"><p><b>Bees to include</b></p><div id="mine"></div></div>
 <div id="autob" hidden><p><b>Auto build list</b><br><small class="muted">Required = must be in the hive. Drag the second slider past it for bees you’d like if there’s room after the best combos are placed. All are treated as gifted.</small></p>
 <p class="row"><input id="bq" list="bn" placeholder="Bee name" aria-label="Bee name"><button id="badd">Add</button></p><datalist id="bn"></datalist><div id="bl"></div></div>

@@ -4,8 +4,10 @@ $('cn').innerHTML=D.combos.map(c=>`<option value="${c.name}">`).join('');
 const mine=()=>{const c={};H.forEach((k,n)=>k&&!F[n]&&(c[k]=(c[k]||0)+1));return c};
 const gname=k=>D.bees[k].name+' ('+D.bees[k].gift+')';
 const isGift=t=>typeof t==='string';
-function values(){const on=$('gtog').checked&&!$('mode').checked,order=wish.filter(t=>on||!isGift(t)),v=D.combos.map(()=>.05);
- order.forEach((t,r)=>{if(!isGift(t))v[t]=.05+.7**r});return v}
+function values(){   // your priorities first, then the chosen colour's ranking, then everything else
+ const on=$('gtog').checked&&!$('mode').checked,mine=wish.filter(t=>on||!isGift(t)),idx={};D.combos.forEach((c,i)=>idx[c.id]=i);
+ const ranked=((D.rankings||{})[$('col').value]||[]).map(id=>idx[id]).filter(i=>i!==undefined&&!mine.includes(i)),v=D.combos.map(()=>.05);
+ [...mine,...ranked].forEach((t,r)=>{if(!isGift(t))v[t]=.05+.8**r});return v}
 function wishes(){$('gtog').checked=wish.some(isGift);const off=$('mode').checked;
  $('wish').innerHTML=wish.map(t=>`<li data-i="${t}" tabindex="0"${isGift(t)&&off?' class="dim" title="Not used when reordering"':''}><span aria-hidden="true">⠿</span><span class="name">${isGift(t)?'★ Gifted '+D.bees[t.slice(1)].name+' <small>'+D.bees[t.slice(1)].gift+'</small>':D.combos[t].name}</span><button data-x="${t}" aria-label="Remove">✕</button></li>`).join('');draw()}
 let drag=null;

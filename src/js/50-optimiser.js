@@ -1,7 +1,7 @@
 const WORKERS=4,STEPS={fill:20000,build:20000,reorder:4500};   // fixed, so the same request always gives the same result
 function request(){
  return {version:1,mode:document.querySelector('[name=how]:checked').value,slots:A.map(Number),hive:[...H],auto:[...F],
-  priorities:[...wish],ownedEvents:[...document.querySelectorAll('[data-own]:checked')].map(e=>+e.dataset.own),buildList:blist,includeMutation:$('mut').checked,
+  priorities:[...wish],ownedEvents:[...document.querySelectorAll('[data-own]:checked')].map(e=>+e.dataset.own),colour:$('col').value,buildList:blist,includeMutation:$('mut').checked,
   active:shown.map(p=>({combo:p.i,cells:p.m})),seed:1}}
 function applyResult(r){
  H=r.hive;F=r.auto;pref=(r.picked||[]).map(p=>p.combo+':'+p.cells.join());release();draw();$('status').textContent=r.status}

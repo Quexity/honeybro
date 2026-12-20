@@ -13,7 +13,10 @@ js = "".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(os.path.
 html = read("src", "page.html").replace("{{STYLE}}", read("src", "style.css")).replace("{{WORKER}}", read("src", "worker.js")).replace("{{SCRIPT}}", js)
 open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(html)
 
-data = json.dumps(json.loads(read("data", "combos.json")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+db = json.loads(read("data", "combos.json"))
+if os.path.exists(os.path.join(here, "data", "rankings.json")):
+    db["rankings"] = json.loads(read("data", "rankings.json"))
+data = json.dumps(db, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 marker = "<script>\nasync function loadData"
 assert marker in html
 open(os.path.join(here, "standalone.html"), "w", encoding="utf-8").write(html.replace(marker, "<script>window.HIVE_DATA=" + data + ";</script>\n" + marker, 1))
