@@ -1,0 +1,83 @@
+{
+  "Support": {
+    "Haste": ["Hasty", "Shocked", "Ninja", "Photon"],
+    "Token Link": ["Exhausted", "Rage", "Shocked", "Music"],
+    "Focus": ["Looker", "Commander", "Music"],
+    "Melody": ["Music"],
+    "Baby Love": ["Baby", "*Tadpole"],
+    "Rage": ["Rage", "Spicy"],
+    "Blue Boost": ["Cool", "Bucko", "Frosty", "Diamond", "Tadpole"],
+    "Red Boost": ["Rad", "Riley", "Shy"],
+    "White Boost": ["Windy"],
+    "Honey Gift": ["Honey", "Diamond"],
+    "Honey Gift+": ["Diamond"]
+  },
+  "Mythic abilities": {
+    "Inflate Balloons": ["Buoyant"],
+    "Summon Frog": ["Tadpole"],
+    "Fuzz Bombs": ["Fuzzy"],
+    "Target Practice": ["Precise"],
+    "Inferno": ["Spicy"],
+    "Triangulate": ["Vector"]
+  },
+  "Gifted abilities": {
+    "Inspire": ["*All"],
+    "Surprise Party": ["*Buoyant"],
+    "Pollen Haze": ["*Fuzzy"],
+    "Precise Mark": ["*Precise"],
+    "Flame Fuel": ["*Spicy"],
+    "Mark Surge": ["*Vector"],
+    "Map Corruption": ["*Digital"]
+  },
+  "Marks and bombs": {
+    "Pollen Mark": ["Stubborn", "Carpenter", "Vector"],
+    "Pollen Mark+": ["Vector"],
+    "Honey Mark": ["Honey", "Festive", "Carpenter"],
+    "Honey Mark+": ["Carpenter"],
+    "Blue Bomb": ["Bumble", "Bubble", "Buoyant", "Frosty", "Ninja", "Vicious"],
+    "Blue Bomb+": ["Frosty", "Ninja", "Vicious"],
+    "Red Bomb": ["Rascal", "Demon", "Shy", "Fire", "Festive"],
+    "Red Bomb+": ["Fire", "Demon", "Festive"],
+    "Buzz Bomb": ["Bomber", "Commander", "Exhausted", "Demo", "Lion", "Fuzzy"],
+    "Buzz Bomb+": ["Demo", "Lion", "Fuzzy"]
+  },
+  "Bee passives": {
+    "Gathering Bubbles": ["Bubble", "Tadpole"],
+    "Gathering Bubbles+": ["Tadpole"],
+    "Gathering Flames": ["Fire", "Demon"],
+    "Gathering Flames+": ["Demon"],
+    "Shimmering Honey": ["Diamond"],
+    "Nectar Lover": ["Shy"],
+    "Balloon Enthusiast": ["Buoyant"],
+    "Fuzzy Coat": ["Fuzzy"],
+    "Sniper": ["Precise"],
+    "Steam Engine": ["Spicy"],
+    "Drive Expansion": ["Digital"]
+  },
+  "Event abilities": {
+    "Bear Morph": ["Bear"],
+    "Blue Pulse": ["Cobalt"],
+    "Blue Bomb Sync": ["Cobalt"],
+    "Red Pulse": ["Crimson"],
+    "Red Bomb Sync": ["Crimson"],
+    "Glitch": ["Digital"],
+    "Mind Hack": ["Digital"],
+    "Smile": ["Digital"],
+    "Festive Gift": ["Festive"],
+    "Glob": ["Gummy"],
+    "Gumdrop Barrage": ["Gummy"],
+    "Beamstorm": ["Photon"],
+    "Puppy Love": ["Puppy"],
+    "Fetch": ["Puppy"],
+    "Scratch": ["Tabby"],
+    "Tabby Love": ["Tabby"],
+    "Impale": ["Vicious"],
+    "Rain Cloud": ["Windy"],
+    "Tornado": ["Windy"]
+  },
+  "Beequip abilities": {
+    "Snowglobe Shake": [],
+    "Festive Mark": [],
+    "Reindeer Fetch": []
+  }
+}

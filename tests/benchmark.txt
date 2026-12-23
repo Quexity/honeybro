@@ -1,0 +1,40 @@
+
+> test
+> node tests/run.js
+
+PASS 204 isolated recipes, 6,183 shapes, 612 assessments
+Sample [ 'HC309', 'HC478', 'HC388', 'HC376', 'HC418', 'HC474' ]
+PASS Reorder, joint traits, hard limits, scenario gates, imports and export
+PASS Blue #1 Floating Wish in best plan at 87 ability points
+PASS Blue Build 3486ms 774.4 pts
+PASS Blue Fill 253ms 686.4 pts
+PASS Blue Reorder 239ms 687.4 pts
+PASS Diamond #1 Floating Wish in best plan at 87 ability points
+PASS Diamond equipment comparison 9 combos at 768.4 without gear, 9 at 847.4 with gear
+PASS Diamond Build 2374ms 847.4 pts
+PASS Diamond Fill 127ms 686.4 pts
+PASS Diamond Reorder 121ms 687.4 pts
+PASS Red #1 Flames of Fury in best plan at 98 ability points
+PASS Red equipment comparison 7 combos at 690.8 without gear, 8 at 728 with gear
+PASS Red Build 2142ms 728 pts
+PASS Red Fill 107ms 381.4 pts
+PASS Red Reorder 205ms 378.4 pts
+PASS White #1 Degunkulation in best plan at 93 ability points
+PASS White equipment comparison 7 combos at 684 without gear, 8 at 743 with gear
+PASS White Build 3768ms 743 pts
+PASS White Fill 113ms 429.9 pts
+PASS White Reorder 204ms 428.9 pts
+PASS Mixed Build 1201ms 726.5 pts
+PASS Mixed Fill 191ms 498 pts
+PASS Mixed Reorder 329ms 499 pts
+PASS mask 25
+PASS mask 35
+PASS mask 50
+PASS attributed locked Reorder, tiny mask, conflicting pins, event limits
+PASS tiny Reorder 111 pts, matched exhaustive enumeration of six permutations
+PASS Floating Wish activation, default migration, rate override, mutations, equipment and Avoid
+PASS old species settings discarded, ability targets and manual board preserved
+PASS gifted bonuses affect combo fit and score once in the final hive
+PASS all 67 producer targets, multi-ability priority, combo and gift credits, equipment, impossible targets, legacy projects, gift weighting and protected swaps
+PASS optional beequip abilities are checked and counted only when selected
+PASS automatic equipment on a full combo, multi-role and item-only producers, case and per-item limits, alternative gear, confirmed rolls, locks, levels, Fill, Reorder, migration and rebuild
