@@ -117,6 +117,17 @@ The permission statement above is preserved from the supplied README. Public red
 * Ability points begin with signed Astra assessments. Mixed uses the mean, Diamond uses Blue. Specific rules in src/domain.js adjust selected effects for equipment, catch, fill, goo and stack assumptions. User overrides replace contextual ability. Catalogue fit is the fraction of required species copies currently placed. Its screening score adds potential new gifted points and subtracts 8 per missing copy and 4 per unconfirmed trait set. It does not predict actual moves.
 * Full plans use the completed hive. Combo suggestions include potential points for new gifts. The full plan scores each distinct gifted species once at the selected weight, including any losses from displaced bees. Preferences, producer counts and setup costs add no points. Scores are relative scenario points. Producer targets are hard minimums. The stat explorer models one explicitly selected additive or multiplicative change. No honey or income prediction is made.
 
+## Mixante updates
+
+Run `python3 tools/scrape.py` from the repository root with Python 3.10+ and curl. It downloads one public page, reads only five inline JSON tables, validates the data, and writes two ignored files. It does not run remote code, click tabs, or collect a player's hive.
+
+* `data/pending.json` contains the candidate snapshot in the format accepted by tools/update.py.
+* `data/review.json` lists compatible labels, changes needing review, and a checksum. A new scrape replaces both files.
+
+The daily **Check Mixante data** workflow runs at 06:17 UTC and also supports **Run workflow** in GitHub Actions. It uses `--apply-labels` to copy simple combo names only when every other field of that recipe matches. It keeps the existing project compatibility date and tests and rebuilds before pushing to main. This updates the GitHub files. Separately hosted copies need their own deployment.
+
+Open the workflow summary and download **mixante-review** within 14 days to inspect pending changes. New or removed combos, placement order, shapes, mechanics, bees, beequips, artwork and translations stay out of the automatic commit. Check affected IDs against the original Astra CSV, scoring rules and saved builds before promoting them. A failed download, missing table or invalid recipe stops publication. Run `python3 tests/scrape.py` to check the extractor offline.
+
 ## Rebuild and update
 
 Python 3.10+ and Node 20+ are sufficient for core development. There are no runtime packages. From the project root run the following.

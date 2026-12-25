@@ -1,0 +1,60 @@
+name: Check Mixante data
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/mixante.yml'
+      - 'tools/scrape.py'
+      - 'tests/scrape.py'
+
+permissions:
+  contents: write
+concurrency:
+  group: mixante-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Extract and compare public tables
+        run: |
+          python3 tests/scrape.py
+          python3 tools/scrape.py --apply-labels
+          python3 - <<'PY'
+          import os, json
+          report=json.load(open('data/review.json'))
+          ids=report['needsReview']
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              print('## Mixante data check',file=out)
+              print('Compatible labels:', len(report['labels']), file=out)
+              print('Needs review:', ', '.join(ids) or 'None',file=out)
+              print('See the review artifact for the proposed data and differences.',file=out)
+          if ids:
+              print('::warning::Gameplay or data changes need review. See the review artifact.')
+          PY
+          if ! git diff --quiet -- data/snapshot.json; then echo "changed=yes" >> "$GITHUB_ENV"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mixante-review
+          path: |
+            data/pending.json
+            data/review.json
+          retention-days: 14
+      - name: Test, build and publish compatible labels
+        if: env.changed == 'yes'
+        run: |
+          npm test
+          npm run build
+          cmp index.html dist/index.html
+          git add data/snapshot.json data/reviewed.txt index.html dist/index.html
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Refresh compatible Mixante combo names'
+          git push origin HEAD:main
