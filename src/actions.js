@@ -478,6 +478,13 @@ function act(action) {
     case 'checklist':
       download('moves.txt', changesList(state, s).join('\n'))
       break
+    case 'reorganise': {
+      if (worker || result) break
+      const next = reorganiseHive(state)
+      if (next) commit(next, 'Free bees grouped by rarity · Undo to restore')
+      else toast('No free bees to rearrange without changing combos')
+      break
+    }
     case 'undo':
     case 'redo': {
       const [src, dest] = a === 'undo' ? [back, ahead] : [ahead, back]

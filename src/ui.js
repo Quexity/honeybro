@@ -390,6 +390,45 @@ function boardSVG() {
     })
     .join('')}<g pointer-events="none">${outlines()}</g><g id="callouts">${map.html}</g></svg>`
 }
+function reorganiseButton() {
+  if (result || worker) return ''
+  return btn('reorganise', 'Reorganise', '', 'outline tidyHive',
+    'Reorganise free bees by rarity. Keep combos and locked slots in place.')
+}
+
+function reorganiseHive(hive) {
+  const matches = (d) => [...d.selected, ...d.blocked]
+  const original = matches(detect(hive))
+  const fixed = new Set([...hive.locked, ...hive.closed, ...original.flatMap((h) => h.cells)])
+  const slots = grid.filter(({ i }) => hive.cells[i] && !fixed.has(i))
+    .sort((a, b) => b.r - a.r || a.c - b.c).map(({ i }) => i)
+  const order = Object.keys(rarity)
+  const rank = (bee) => order.indexOf(bees[bee.b].rarity)
+  const compare = (a, b) => rank(a) - rank(b) || a.b.localeCompare(b.b)
+  const next = { ...hive, cells: hive.cells.slice() }
+  const sorted = slots.map((i) => hive.cells[i]).sort(compare)
+  slots.forEach((i, j) => { next.cells[i] = sorted[j] })
+  // All original matches are pinned, so only additional recipes can change the set.
+  const safe = () => matches(detect(next)).length === original.length
+  if (!safe()) {
+    next.cells = hive.cells.slice()
+    // If sorting formed a recipe, take only swaps that improve order safely.
+    for (const [index, i] of slots.entries()) {
+      const options = slots.slice(index + 1).filter((j) => compare(next.cells[j], next.cells[i]) < 0)
+        .sort((a, b) => compare(next.cells[a], next.cells[b]))
+      for (const j of options) {
+        const old = next.cells[i]
+        next.cells[i] = next.cells[j]
+        next.cells[j] = old
+        if (safe()) break
+        next.cells[j] = next.cells[i]
+        next.cells[i] = old
+      }
+    }
+  }
+  return slots.some((i) => hive.cells[i] !== next.cells[i]) ? next : null
+}
+
 function board() {
   const tools = [
     ['move', 'mouse-pointer-2', 'Select or move'],
@@ -400,7 +439,7 @@ function board() {
     ['lock', 'lock-keyhole', 'Lock slot'],
     ['mask', 'hexagon', 'Edit slot mask'],
   ]
-  return `<main class="pane board"><div class="bh row"><h2>Hive layout</h2><span class="pill">${occupied(s).length} / ${size(s)} bees</span><div class="right line">${ib('undo', 'undo-2', 'Undo', '', !back.length)}${ib('redo', 'redo-2', 'Redo', '', !ahead.length)}<i></i>${ib('expand', full ? 'minimize' : 'maximize', 'Toggle full board')}</div></div>
+  return `<main class="pane board"><div class="bh row"><h2>Hive layout</h2><span class="pill">${occupied(s).length} / ${size(s)} bees</span><div class="right line">${reorganiseButton()}${ib('undo', 'undo-2', 'Undo', '', !back.length)}${ib('redo', 'redo-2', 'Redo', '', !ahead.length)}<i></i>${ib('expand', full ? 'minimize' : 'maximize', 'Toggle full board')}</div></div>
  <div class="canvas"><div class="pan" id="pan"><div class="scale" style="--z:${zoom}">${boardSVG()}</div></div>
  <div class="toolbox">${tools.map(([k, ic, t]) => ib('tool:' + k, ic, t, tool === k ? 'on' : '')).join('')}</div>
  <div class="zoom">${labelToggle()}${ib('zoomin', 'plus', 'Zoom in')}${ib('fit', 'scan', 'Fit board')}${ib('zoomout', 'minus', 'Zoom out')}</div></div>

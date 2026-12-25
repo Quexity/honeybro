@@ -354,7 +354,7 @@ function guidedBoard() {
  <div class="previewTitle row">
  <div class="previewIdentity">${result ? `<h2>${result[option].minimum ? result[option].buoyant + ' Buoyants' : 'Plan ' + (option + 1)} preview</h2>` : btn('buildmenu', '<span>' + esc(s.name) + '</span>' + icon('chevron-down', 16), '', 'hiveName', 'Hive menu · ' + s.name)}
  <small>${result ? 'Proposed layout' : 'Current layout'} · ${count} / ${size(s)} bees</small></div>
- <div class="line">${!result ? ib('import', 'upload', 'Import hive') : ''}${ib('export', 'download', 'Export hive')}${ib('snapshot', 'save', 'Save as new build')}</div></div>
+ <div class="line">${reorganiseButton()}${!result ? ib('import', 'upload', 'Import hive') : ''}${ib('export', 'download', 'Export hive')}${ib('snapshot', 'save', 'Save as new build')}</div></div>
  <div class="hiveStage">
  <div class="stageCanvas" id="pan"><div class="stageInner" style="--viewZoom:${guidedZoom}">${boardSVG()}</div></div>
  <div class="zoomTools">${labelToggle()}${ib('scale:up', 'plus', 'Zoom in', '', guidedZoom >= 2.5)}${ib('scale:fit', 'scan', 'Fit hive')}${ib('scale:down', 'minus', 'Zoom out', '', guidedZoom <= 1)}</div>

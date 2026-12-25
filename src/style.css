@@ -3971,3 +3971,17 @@ button.labRow[aria-pressed='true'] {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+
+.previewTitle, .bh { container-type: inline-size; }
+.tidyHive { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.bh .tidyHive { margin-right: 6px; }
+@container (max-width: 435px) {
+  .bh .pill { display: none; }
+  .previewTitle .line, .bh .line { gap: 0; }
+  .previewTitle .icon, .bh .icon { width: 29px; }
+  .tidyHive { padding: 5px 6px; font-size: 12px; }
+}
+@container (max-width: 320px) {
+  .bh h2, .previewIdentity small { display: none; }
+  .previewIdentity .hiveName { font-size: 14px; }
+}

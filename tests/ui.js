@@ -17,7 +17,7 @@ w.HTMLDialogElement.prototype.close = function () {
 const code = d.getElementById('appcode').textContent
 const view = w.eval(
   code +
-    '\n;({get state(){return state},get current(){return s},boardSVG,act,boardClick,encode,decode,render,modal,commit,applyPlan,closeModal})',
+    '\n;({get state(){return state},get current(){return s},boardSVG,detect,reorganiseHive,evaluate,act,boardClick,encode,decode,render,modal,commit,applyPlan,closeModal})',
 )
 const click = (key) => {
   const b = d.querySelector('[data-act="' + key + '"]')
@@ -31,6 +31,30 @@ const submit = () => {
   assert.equal(d.querySelector('#error')?.textContent || '', '')
 }
 const start = view.encode(view.state)
+{
+  const before = view.state
+  const signature = (hive) => {
+    const {selected, raw, blocked} = view.detect(hive)
+    return JSON.stringify([selected, raw, blocked, view.evaluate(hive).total])
+  }
+  const inventory = (hive) => JSON.stringify(hive.cells.map((b) => JSON.stringify(b)).sort())
+  click('reorganise')
+  assert.notEqual(view.encode(view.state), start)
+  assert.equal(inventory(view.state), inventory(before))
+  assert.equal(signature(view.state), signature(before))
+  click('undo')
+  assert.equal(view.encode(view.state), start)
+  const sparse = structuredClone(before)
+  sparse.cells.fill(null)
+  sparse.closed = [19]
+  sparse.locked = [29]
+  for (const [i,b] of [[9,'Basic'], [29,'Cool'], [39,'Bear'], [49,'Fuzzy']])
+    sparse.cells[i] = { b, id: 'test-' + i, g: true, m: '', level: 18 }
+  const tidy = view.reorganiseHive(sparse)
+  assert.deepEqual([9,19,29,39,49].map((i) => tidy.cells[i]?.b), ['Fuzzy',undefined,'Cool','Bear','Basic'])
+  assert.equal(view.reorganiseHive(tidy), null)
+  console.log('PASS reorganise by rarity, exact combo matches, inventory, locks, gaps and undo')
+}
 assert.equal(d.querySelectorAll('#hive .cell').length, 50)
 assert.equal(
   d.querySelector('[data-act="nav:Planner"][aria-pressed="true"]').textContent.trim(),
@@ -226,6 +250,7 @@ console.log(
   'PASS automatic setup, profile defaults, custom goals, combo priorities, slots, summaries and mobile preview',
 )
 click('nav:Manual')
+assert(d.querySelector('.bh [data-act=reorganise]'))
 assert.equal(d.querySelectorAll('.activeCard').length, 6)
 assert.match(d.querySelector('#readout .sectionTitle').textContent, /Hive combos.*6/)
 assert(!d.querySelector('#readout .activeCard small'))
