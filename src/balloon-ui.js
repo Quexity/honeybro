@@ -98,7 +98,7 @@ function pollenSetup() {
     `<div class="labForm">
  <p>Enter your current percentages from the stat panel, including amulets. Use comparable buffs and leave out new bonuses you are testing.</p>
  <div class="labGroup">${label('Pollen (%)', input('poolAll', pool?.total))}${label(hue + ' Pollen (%)', input('poolColor', pool?.colour))}</div>
- <div class="line wrap">${hue === 'Blue' ? '<button type="button" class="outline" id="personalStats">Use your 200% / 430%</button>' : ''}<button type="button" class="outline" id="clearStats">Clear both</button></div>
+ <div class="line wrap"><button type="button" class="outline" id="clearStats">Clear both</button></div>
  <div class="labPanel" id="pollenGain" aria-live="polite"></div>
  <p>Only direct additive Pollen and ${hue} Pollen effects get a score adjustment. Multipliers such as Gifted Basic’s ×1.2 keep their full effect. Abilities, equipment and synergies still matter.</p>
  <details><summary>How points change</summary><p>For each bonus, the planner compares its relative gain with the average gain from adding the same amount to either stat. Each percentage point above or below that average adds or subtracts one planner point. Equal stats leave the scores unchanged. For scoring, each pool has a 100% floor to limit errors from entering multipliers. This is a scoring preference, not a honey estimate. Overrides take priority. Clear both fields to turn it off.</p></details>
@@ -126,7 +126,6 @@ function pollenSetup() {
     update()
   }
   $('form').oninput = update
-  if ($('personalStats')) $('personalStats').onclick = () => set(200, 430)
   $('clearStats').onclick = () => set('', '')
   update()
 }
@@ -176,7 +175,6 @@ function logRun(key) {
     isNew ? 'Log a farming run' : 'Edit farming run',
     `<div class="labForm">
  <p>Record what happened in the field. Only the two bee counts and the outcome are required. Leave unknown values blank.</p>
- ${isNew ? '<button class="outline" type="button" id="useReport">Use your observation · 19 Buoyant / 11 Tadpole</button>' : ''}
  <div class="labGroup">${label('Buoyant bees', input('runB', r?.buoyant, 0, 50))}${label('Tadpole bees', input('runT', r?.tadpole, 0, 50))}
  ${label('Hive level', input('runLevel', r?.level, 1, 25))}${label('Field', str('runField', 64, r?.field))}
  ${label('Trip minutes', input('runTime', r?.minutes, 0.01, 1440, 'any'))}${label('Observed bag fill (%)', input('runBag', r?.bag, 0, 100, 'any'))}</div>
@@ -210,12 +208,6 @@ function logRun(key) {
     },
     'Save run',
   )
-  if (isNew)
-    $('useReport').onclick = () => {
-      $('runB').value = 19
-      $('runT').value = 11
-      $('runOutcome').value = 'Well below full'
-    }
 }
 function labTable() {
   return `<div class="labTable"><p>★ ${preferredGifts(s).length ? 'Recommended with your preferences' : 'Highest planner score'}. Select a row to preview. Bag fill is unknown for these new builds.</p>

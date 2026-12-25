@@ -1,6 +1,6 @@
-# Hive Combos · Balloon Lab
+# Honeybro · Hive Combos
 
-This version runs on a separate private site. Use HCP2 export and import to move a hive between planners. Local changes never sync back. Astra’s raw rankings are unchanged.
+[Open Honeybro](https://honeybro.novelgoose130.chatgpt.site). Builds are saved locally in your browser. Use HCP2 export and import to move a hive between planners.
 
 ## Comparing completed hives
 

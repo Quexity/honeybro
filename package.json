@@ -1,1 +1,1 @@
-{"name":"hive-balloon-lab","private":true,"scripts":{"test":"node tests/run.js && node tests/balloons.js","build":"python3 tools/build.py"}}
+{"name":"honeybro","private":true,"scripts":{"test":"node tests/run.js && node tests/balloons.js","build":"python3 tools/build.py"}}

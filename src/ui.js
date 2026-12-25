@@ -152,7 +152,7 @@ function edit(fn, msg, reset) {
   commit(next, msg, reset)
 }
 function header() {
-  return `<header><div class="frame head"><button class="brand" data-act="nav:Planner">${logo}Balloon Lab</button><nav>${Object.entries(
+  return `<header><div class="frame head"><button class="brand" data-act="nav:Planner">${logo}Honeybro</button><nav>${Object.entries(
     navs,
   )
     .map(([p, ic]) =>

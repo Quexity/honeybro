@@ -78,13 +78,17 @@ click('undo')
 click('undo')
 assert.equal(view.encode(view.state), start)
 click('pollenSetup')
-d.getElementById('personalStats').click()
+d.getElementById('poolAll').value = 200
+d.getElementById('poolColor').value = 430
+d.getElementById('form').oninput()
 assert.match(d.getElementById('pollenGain').textContent, /5%.*2.33%/)
 submit()
 assert.equal(view.state.pollenStats.Blue.colour, 430)
 click('logRun:new')
 assert.equal(d.getElementById('runBag').value, '')
-d.getElementById('useReport').click()
+d.getElementById('runB').value = 19
+d.getElementById('runT').value = 11
+d.getElementById('runOutcome').value = 'Well below full'
 submit()
 assert.equal(view.state.farmRuns[0].bag, null)
 assert.equal(view.state.farmRuns[0].level, null)
