@@ -6641,18 +6641,91 @@ function boardSVG() {
 function reorganiseButton() {
   if (result || worker) return ''
   return btn('reorganise', 'Reorganise', '', 'outline tidyHive',
-    'Reorganise free bees by rarity. Keep combos and locked slots in place.')
+    'Reorganise by packing combos below free bees grouped by rarity. Locked slots stay put.')
+}
+
+// Translate connected matches as rigid pieces, including any shared bees.
+function packCombos(hive) {
+  const d = detect(hive)
+  const groups = []
+  for (const hit of [...d.selected, ...d.blocked]) {
+    const group = new Set(hit.cells)
+    for (let j = groups.length - 1; j >= 0; j--) {
+      if (groups[j].some(i => group.has(i))) {
+        groups[j].forEach(i => group.add(i))
+        groups.splice(j, 1)
+      }
+    }
+    groups.push([...group])
+  }
+  if (!groups.length) return hive
+  const locked = new Set(hive.locked)
+  const unavailable = new Set([...hive.closed, ...hive.locked])
+  const members = new Set(groups.flat())
+  const bits = all.map(i => 1n << BigInt(i))
+  const maskOf = cells => cells.reduce((m, i) => m | bits[i], 0n)
+  // Low rows first. Penalise protruding cells that split the free-bee section.
+  const height = cells => sum(cells.map(i => grid[i].r ** 2))
+  const pieces = groups.map(from => {
+    const anchor = grid[from[0]]
+    const targets = from.some(i => locked.has(i)) ? [from] : grid.map(p =>
+      from.map(i => at(grid[i].c + p.c - anchor.c, grid[i].up + p.up - anchor.up)))
+      .filter(to => to.every(i => i !== undefined && !unavailable.has(i)))
+    return targets.map(to => ({ from, to, mask: maskOf(to), cost: height(to) }))
+  }).sort((a,b) => a.length - b.length || b[0].from.length - a[0].from.length)
+  // Keep several hundred distinct partial boards so later shapes can fill gaps.
+  let beam = [{ mask: 0n, cost: 0 }]
+  for (const choices of pieces) {
+    const boards = new Map()
+    for (const parent of beam) {
+      for (const move of choices) {
+        if (parent.mask & move.mask) continue
+        const mask = parent.mask | move.mask
+        if (!boards.has(mask)) boards.set(mask, { mask, parent, move, cost: parent.cost + move.cost })
+      }
+    }
+    beam = [...boards.values()].sort((a,b) => a.cost - b.cost).slice(0, 600)
+  }
+
+  // Check identity, not just recipe count. A new neighbour can trigger a recipe.
+  const signature = (layout, detected) => JSON.stringify(
+    [detected.selected, detected.raw, detected.blocked].map(list =>
+      list.map(h => JSON.stringify([h.id, h.cells.map(i => layout.cells[i].id)])).sort()))
+  const expected = signature(hive, d)
+  const free = all.filter(i => !unavailable.has(i) && !members.has(i) && hive.cells[i])
+    .map(i => hive.cells[i]).sort(compareFreeBees)
+  const space = all.filter(i => !unavailable.has(i)).sort((a,b) => grid[a].r - grid[b].r || b - a)
+  const originalCost = height([...members])
+  for (const board of beam.slice(0, 60)) {
+    if (board.cost >= originalCost) break
+    const cells = hive.cells.slice()
+    for (const i of space) cells[i] = null
+    for (let node = board; node.move; node = node.parent) {
+      const { from, to } = node.move
+      to.forEach((i,j) => { cells[i] = hive.cells[from[j]] })
+    }
+    let n = free.length
+    for (const i of space) if (!cells[i] && n) cells[i] = free[--n]
+    const layout = { ...hive, cells }
+    if (signature(layout, detect(layout)) === expected) return layout
+  }
+  return hive
+}
+
+function compareFreeBees(a, b) {
+  const order = Object.keys(rarity)
+  return order.indexOf(bees[a.b].rarity) - order.indexOf(bees[b.b].rarity) || a.b.localeCompare(b.b)
 }
 
 function reorganiseHive(hive) {
+  const packed = packCombos(hive)
+  if (packed !== hive) return packed
   const matches = (d) => [...d.selected, ...d.blocked]
   const original = matches(detect(hive))
   const fixed = new Set([...hive.locked, ...hive.closed, ...original.flatMap((h) => h.cells)])
   const slots = grid.filter(({ i }) => hive.cells[i] && !fixed.has(i))
     .sort((a, b) => b.r - a.r || a.c - b.c).map(({ i }) => i)
-  const order = Object.keys(rarity)
-  const rank = (bee) => order.indexOf(bees[bee.b].rarity)
-  const compare = (a, b) => rank(a) - rank(b) || a.b.localeCompare(b.b)
+  const compare = compareFreeBees
   const next = { ...hive, cells: hive.cells.slice() }
   const sorted = slots.map((i) => hive.cells[i]).sort(compare)
   slots.forEach((i, j) => { next.cells[i] = sorted[j] })
@@ -8754,8 +8827,8 @@ function act(action) {
     case 'reorganise': {
       if (worker || result) break
       const next = reorganiseHive(state)
-      if (next) commit(next, 'Free bees grouped by rarity · Undo to restore')
-      else toast('No free bees to rearrange without changing combos')
+      if (next) commit(next, 'Hive reorganised · Undo to restore')
+      else toast('No tidier layout found with these combos and locks')
       break
     }
     case 'undo':

@@ -35,13 +35,23 @@ const start = view.encode(view.state)
   const before = view.state
   const signature = (hive) => {
     const {selected, raw, blocked} = view.detect(hive)
-    return JSON.stringify([selected, raw, blocked, view.evaluate(hive).total])
+    return JSON.stringify([[selected, raw, blocked].map(list =>
+      list.map(h => [h.id, h.cells.map(i => hive.cells[i].id)])), view.evaluate(hive).total])
   }
   const inventory = (hive) => JSON.stringify(hive.cells.map((b) => JSON.stringify(b)).sort())
   click('reorganise')
   assert.notEqual(view.encode(view.state), start)
   assert.equal(inventory(view.state), inventory(before))
   assert.equal(signature(view.state), signature(before))
+  const rows = hive => view.detect(hive).selected.flatMap(h => h.cells.map(i => i % 10))
+  assert(Math.max(...rows(view.state)) < Math.max(...rows(before)))
+  const pinned = structuredClone(before)
+  const lock = view.detect(pinned).selected[0].cells[0]
+  pinned.locked = [lock]
+  const partial = view.reorganiseHive(pinned)
+  assert.equal(partial.cells[lock].id, pinned.cells[lock].id)
+  assert.equal(signature(partial), signature(pinned))
+  assert.equal(inventory(partial), inventory(pinned))
   click('undo')
   assert.equal(view.encode(view.state), start)
   const sparse = structuredClone(before)
@@ -53,7 +63,7 @@ const start = view.encode(view.state)
   const tidy = view.reorganiseHive(sparse)
   assert.deepEqual([9,19,29,39,49].map((i) => tidy.cells[i]?.b), ['Fuzzy',undefined,'Cool','Bear','Basic'])
   assert.equal(view.reorganiseHive(tidy), null)
-  console.log('PASS reorganise by rarity, exact combo matches, inventory, locks, gaps and undo')
+  console.log('PASS combo packing, rarity order, exact combo members, inventory, locks, gaps and undo')
 }
 assert.equal(d.querySelectorAll('#hive .cell').length, 50)
 assert.equal(

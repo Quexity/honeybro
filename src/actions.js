@@ -481,8 +481,8 @@ function act(action) {
     case 'reorganise': {
       if (worker || result) break
       const next = reorganiseHive(state)
-      if (next) commit(next, 'Free bees grouped by rarity · Undo to restore')
-      else toast('No free bees to rearrange without changing combos')
+      if (next) commit(next, 'Hive reorganised · Undo to restore')
+      else toast('No tidier layout found with these combos and locks')
       break
     }
     case 'undo':
