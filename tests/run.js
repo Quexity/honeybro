@@ -42,7 +42,7 @@ const {
 assert.equal(Object.values(places).flat().length, 6183)
 assert.equal(combos.length, 204)
 assert.equal(Object.values(ratings).flatMap(Object.keys).length, 612)
-assert.equal(combos.filter((x) => x.name === 'Quick Converters').length, 2)
+assert.equal(new Set(combos.map(c=>c.id)).size, combos.length, 'Match recipes by ID even when display names change')
 for (const c of combos) {
   for (const p of places[c.id]) {
     assert.equal(signature(p), c.shape)
