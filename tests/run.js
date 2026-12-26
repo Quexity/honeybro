@@ -18,7 +18,7 @@ const {
   combos,
   ratings,
   all,
-  ability,
+  activation, ability,
   evaluate,
   construct,
   trait,
@@ -37,9 +37,9 @@ const {
   abilityGear,
 } = new Function(
   core +
-    ';return {fresh,example,places,detect,solve,byId,validate,encode,decode,grid,coord,combos,ratings,all,ability,evaluate,construct,trait,base64,profileNames:Object.keys(abilityDefaults),invalid,signature,mask,coverage,skillNames,suggestedProducers,shortfalls,fit,giftPoints,gearSkills,abilityGear}',
+    ';return {fresh,example,places,detect,solve,byId,validate,encode,decode,grid,coord,combos,ratings,all,activation,ability,evaluate,construct,trait,base64,profileNames:Object.keys(abilityDefaults),invalid,signature,mask,coverage,skillNames,suggestedProducers,shortfalls,fit,giftPoints,gearSkills,abilityGear}',
 )()
-assert.equal(Object.values(places).flat().length, 6183)
+assert.equal(Object.values(places).flat().length, 6211)
 assert.equal(combos.length, 204)
 assert.equal(Object.values(ratings).flatMap(Object.keys).length, 612)
 assert.equal(new Set(combos.map(c=>c.id)).size, combos.length, 'Match recipes by ID even when display names change')
@@ -61,7 +61,7 @@ for (const c of combos) {
   t.b = 'none'
   assert(!detect(s).selected.length)
 }
-console.log('PASS 204 isolated recipes, 6,183 shapes, 612 assessments')
+console.log('PASS 204 isolated recipes, 6,211 shapes, 612 assessments')
 function scoringBoard(...ids) {
   const a = fresh()
   for (const id of ids) {
@@ -101,7 +101,7 @@ function scoringBoard(...ids) {
   assert(coverage(support).Melody)
   assert.equal(evaluate(support).total, 0)
   const dry = { ...fresh(), full: false }
-  for (const id of [342, 351, 352, 361, 364, 366, 388, 418]) assert.equal(ability(byId['HC' + id], dry), 0)
+  for (const id of [342, 351, 352, 361, 364, 388, 418]) assert.equal(ability(byId['HC' + id], dry), 0)
   for (const b of ['Bucko', 'Bumble', 'Buoyant']) assert.equal(giftPoints(dry, b), 0)
   assert.equal(ability(byId.HC389, dry), ability(byId.HC398, dry))
   assert.equal(ability(byId.HC480, dry), 3)
@@ -113,8 +113,17 @@ function scoringBoard(...ids) {
   assert.equal(ability(byId.HC361, wrong), 0)
   assert(ability(byId.HC361, fresh()) > 0)
   const quiet = { ...fresh(), melody: 0, rage: 0, goo: false }
-  for (const id of [425, 426, 405, 336, 337, 338, 388, 391, 487, 491, 460, 310, 320])
+  for (const id of [425, 426, 405, 336, 337, 338, 388, 487, 491, 460, 310, 320])
     assert.equal(ability(byId['HC' + id], quiet, 0), 0)
+  assert.equal(ability(byId.HC391, quiet), 40)
+  assert.equal(ability(byId.HC366, dry), 1.8)
+  assert.equal(ability(byId.HC503, dry), 4)
+  assert.equal(ability(byId.HC482, dry), 2)
+  assert.equal(ability(byId.HC438, {...fresh('Red'), macro: true}), 1.7)
+  assert.equal(ability(byId.HC339, fresh('Red'), 0), 24)
+  assert.equal(ability(byId.HC340, dry, 0), 0)
+  assert.equal(ability(byId.HC340, fresh(), 0), 10)
+  assert.equal(activation(byId.HC471, fresh(), {}).value, 54)
   const stacks = scoringBoard('HC320', 'HC309')
   for (const n of [0, 1, 2]) {
     stacks.extraBoost = n
@@ -173,8 +182,8 @@ s = fresh()
 assert.equal(ability(byId.HC496, s), 0)
 assert.equal(s.macro, false)
 for (const [macro, rate, star, lob] of [
-  [false, 60, 52.2, 31.2],
-  [true, 5, 4.4, 2.6],
+  [false, 60, 62.2, 55.2],
+  [true, 5, 14.4, 26.6],
 ]) {
   const saved = encode({ ...s, macro })
   const data = JSON.parse(Buffer.from(saved.slice(5), 'base64').toString())
@@ -185,8 +194,8 @@ for (const [macro, rate, star, lob] of [
   assert.equal(ability(byId.HC340, t), star)
   assert.equal(ability(byId.HC505, t), lob)
   assert.equal(ability(byId.HC340, { ...t, overrides: { HC340: 16 } }), 16)
-  assert.equal(ability(byId.HC340, { ...t, tool: 'Unknown' }), 0)
-  assert.equal(ability(byId.HC505, { ...t, hat: 'Unknown' }), 0)
+  assert.equal(ability(byId.HC340, { ...t, tool: 'Unknown' }), 10)
+  assert.equal(ability(byId.HC505, { ...t, hat: 'Unknown' }), 24)
 }
 for (const old of [{ catch: 35 }, { catch: null, lobCatch: 85 }, { catch: 5, lobCatch: 5 }]) {
   const t = { ...s, ...old }
@@ -195,9 +204,9 @@ for (const old of [{ catch: 35 }, { catch: null, lobCatch: 85 }, { catch: 5, lob
 }
 assert.throws(() => validate({ ...s, macro: 'false' }))
 s.tool = 'Unknown'
-assert.equal(ability(byId.HC340, s), 0)
+assert.equal(ability(byId.HC340, s), 10)
 s.hat = 'Unknown'
-assert.equal(ability(byId.HC505, s), 0)
+assert.equal(ability(byId.HC505, s), 24)
 console.log('PASS Reorder, joint traits, hard limits, scenario gates, imports and export')
 for (const p of profileNames) {
   const n = p === 'Mixed' ? 30 : 50
@@ -251,7 +260,7 @@ for (const p of profileNames) {
           ),
         )
         assert(res.candidates[0].score >= (p === 'Blue' ? 826.4 : 896.4))
-        assert.equal(hit.value, 52.2)
+        assert.equal(hit.value, 62.2)
         assert.equal(hit.cells.length, 4)
         for (const i of hit.cells) {
           assert.equal(best.cells[i].m, 'Ability Rate')
@@ -388,7 +397,7 @@ assert(detect(wishPlan).selected.some((h) => h.id === 'HC340'))
 for (const settings of [
   { mut: false },
   { prefs: { HC340: 'Avoid' } },
-  { tool: 'Unknown' },
+  { tool: 'Unknown', full: false },
   { overrides: { HC340: 0 } },
 ]) {
   const result = solve({ ...footprint, ...settings })

@@ -172,7 +172,7 @@ console.log(
 )
 click('preferCombos')
 assert.match(d.querySelector('.pickCombo').textContent, /#1 · Floating Wish/)
-assert.match(d.querySelector('.pickCombo').textContent, /52\.2 pts/)
+assert.match(d.querySelector('.pickCombo').textContent, /62\.2 pts/)
 click('close')
 click('setup')
 assert(!d.getElementById('catch') && !d.getElementById('lobCatch'))
@@ -303,6 +303,8 @@ assert.match(d.querySelector('#modal').textContent, /Both layouts use your curre
 click('close')
 click('nav:Rankings')
 assert.equal(d.querySelectorAll('.rankTable tbody tr').length, 204)
+assert.match(d.querySelector('.rankTable tbody').textContent, /Honeybro estimate/)
+assert(d.querySelector('[data-act=reviewedCSV]') && d.querySelector('[data-act=rawCSV]'))
 assert.equal(d.querySelector('.rankTable tbody tr td').textContent, '1')
 click('nav:Manual')
 assert(!d.querySelector('[data-act="palette:My bees"]'))
@@ -518,15 +520,17 @@ assert.equal(
   d.querySelectorAll('#hive .comboMark').length,
   d.querySelectorAll('#hive .cell:not([data-member="-1"])').length,
 )
-assert.match(d.querySelector('#hive #callouts').textContent, /Floating Wish/)
-assert.match(d.querySelector('#hive #callouts').textContent, /Shooting Star/)
+const wishText = [...d.querySelectorAll('#hive #callouts .effectBox')]
+  .map(card => [...card.querySelectorAll('text')].map(line => line.textContent).join(' '))
+  .find(text => text.includes('Floating Wish'))
+assert.match(wishText, /\+10% Capacity.*Shooting Star/)
 const bestPick = d.querySelector('.guidedResult .rankedPick')
 assert.match(d.querySelector('.pointsDetail').textContent, /combo pts .* gifted pts/)
 assert.match(d.querySelector('.pointsDetail').textContent, /shooting stars/)
 assert.equal(bestPick.dataset.pick, 'HC340')
 assert.match(bestPick.textContent, /Floating Wish/)
 assert.match(bestPick.textContent, /Ability Rate/)
-assert.match(bestPick.textContent, /52\.2 pts/)
+assert.match(bestPick.textContent, /62\.2 pts/)
 assert.equal(bestPick.dataset.highlight.split(',').length, 4)
 for (const i of bestPick.dataset.highlight.split(',')) {
   const tip = hoverSlot(i)

@@ -526,7 +526,7 @@ function planner() {
   return (
     toolbar() +
     `<div class="work ${full ? 'full' : ''} ${sheet ? 'open ' + sheet : ''}">${leftPanel()}${board()}${rightPanel()}</div>
- <footer class="row"><span>${icon('database', 15)} Test data · 20 Dec 2026</span>${btn('settings', 'Rules & sources', 'circle-help')}</footer>
+ <footer class="row"><span>${icon('database', 15)} Mixante · ${DATA.reviewDate}</span>${btn('settings', 'Rules & sources', 'circle-help')}</footer>
  <div class="dock">${['Bees', 'Combos', 'Active', 'Setup'].map((v, j) => tab('sheet:' + v, v === 'Active' ? 'Hive' : v, sheet === v, ['hexagon', 'boxes', 'zap', 'sliders-horizontal'][j])).join('')}</div>`
   )
 }

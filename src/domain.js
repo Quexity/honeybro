@@ -176,13 +176,20 @@ for (const c of combos) {
 }
 // Shared planning presets, not measured pickup rates.
 const catchRate = (s) => (s.macro ? 5 : 60)
+// Estimated component points in Red, White, Blue order. Only the
+// conditional portion depends on equipment, catches or coverage.
+function component(s, red, white, blue) {
+  const hue = color(s)
+  if (hue === 'Mixed') return Math.round((red + white + blue) / 3)
+  return {Red: red, White: white, Blue: blue}[hue]
+}
 function ability(c, s, starFactor = catchRate(s) / 100) {
   let v = rating(c, s).Ability
   if (s.overrides[c.id] != null) return s.overrides[c.id]
   const cap = stackCaps[c.id]
   if (cap && v > 0) v *= Math.min(1, (s[cap[0]] || 0) / cap[1])
   const capacity = capacityLines.get(c.id)
-  if (capacity && v > 0) {
+  if (capacity && v > 0 && !['HC340','HC366','HC475','HC503'].includes(c.id)) {
     const missing = capacity.caps.filter((field) => !capacityApplies(s, field)).length
     // HC398 is Astra's exact stand-alone +10% Pollen reference.
     if (missing && ['HC389', 'HC397'].includes(c.id)) v = Math.min(v, rating(byId.HC398, s).Ability)
@@ -216,15 +223,33 @@ function ability(c, s, starFactor = catchRate(s) / 100) {
       v *= (1 + s.rage) / 4
       break
     case 'HC339':
-      v *= s.tool === 'Dark Scythe' ? starFactor : 0
+      v = s.tool === 'Dark Scythe' ? v - component(s, 45, 2, 1) * (1 - starFactor) : 0
       break
     case 'HC340':
-      v = s.tool === 'Tide Popper' ? v * starFactor : 0
+      v = (s.full ? component(s, 16, 14, 10) : 0) +
+        (s.tool === 'Tide Popper' ? component(s, 0, 0, 87) * starFactor : 0)
+      break
+    case 'HC366':
+      v = (s.full ? component(s, 30, 26, 54) : 0) + 3 * catchRate(s) / 100
+      break
+    case 'HC503':
+      if (!s.full) v = component(s, 5, 5, 4)
+      break
+    case 'HC475':
+      if (!s.full) v -= component(s, 25, 22, 42)
+      break
+    case 'HC438':
+      v *= catchRate(s) / 100
+      break
+    case 'HC391':
+      v -= component(s, 1, 1, 18) * (1 - s.melody / 100)
+      break
+    case 'HC471':
+      v -= component(s, 1, 1, 4) * (1 - catchRate(s) / 100)
       break
     case 'HC388':
     case 'HC329':
     case 'HC385':
-    case 'HC391':
     case 'HC474':
     case 'HC491':
       v *= s.melody / 100
@@ -244,7 +269,6 @@ function ability(c, s, starFactor = catchRate(s) / 100) {
       v *= s.goo ? 1 : 0.25
       break
     case 'HC330':
-    case 'HC482':
       return 0
     case 'HC496':
       return s.stack ? (color(s) === 'Blue' ? 96 : v) : 0
@@ -252,7 +276,7 @@ function ability(c, s, starFactor = catchRate(s) / 100) {
       if (!s.marks) v = Math.min(v, -10)
       break
     case 'HC505':
-      v = s.hat === 'Diamond Mask' ? (v * catchRate(s)) / 100 : 0
+      v = component(s, 5, 5, 24) + (s.hat === 'Diamond Mask' ? component(s, 0, 0, 52) * catchRate(s) / 100 : 0)
       break
     case 'HC501':
       if (s.field !== 'Coconut') v *= 0.66
@@ -286,14 +310,12 @@ function meetsRecipe(b, slot, c) {
 // whether the requisite tokens exist, including equipped and rolled abilities.
 const triggers = {
   HC327: 'Inflate Balloons',
-  HC340: 'Inflate Balloons',
   HC338: 'Honey Gift',
   HC378: 'Honey Gift',
   HC336: 'Melody',
   HC329: 'Melody',
   HC385: 'Melody',
   HC388: 'Melody',
-  HC391: 'Melody',
   HC405: 'Melody',
   HC474: 'Melody',
   HC491: 'Melody',
@@ -323,6 +345,12 @@ function activation(c, s, cov) {
     if (!(cap?.[0] === 'extraFocus' ? cov.Focus : hasBoost))
       return { value: 0, reason: 'Missing boost or Focus producer' }
   }
+  if (c.id === 'HC340' && !cov['Inflate Balloons'])
+    return { value: s.full ? component(s, 16, 14, 10) : 0, reason: 'Capacity only without balloons' }
+  if (c.id === 'HC391' && !cov.Melody)
+    return { value: component(s, 2, 2, 40), reason: 'Bubble pollen only without Melody' }
+  if (c.id === 'HC471' && !s.cells.some(b => b?.b === 'Tadpole' && b.g))
+    return { value: component(s, 5, 4, 54), reason: 'No gifted frog source for Inspire' }
   if (triggers[c.id] && !cov[triggers[c.id]])
     return { value: 0, reason: 'No ' + triggers[c.id] + ' producer' }
   return { value }

@@ -94,7 +94,7 @@ function runePanel() {
 }
 function placementList() {
   const list = ranked(query, facet, sort)
-  return `<div class="stack tight"><div class="line comboFilters">${select('facet', ['All combos', 'Useful', 'In hive', 'No missing traits', 'Needs mutation', 'No mutation', 'Undiscovered', 'Discovered'], facet, 'Combo filter')}${select('sort', ['Best fit', 'Fewest missing', 'Ability', 'Size', 'Name', ...(color(s) === 'Mixed' ? [] : ['Astra rank'])], sort, 'Sort combos')}</div>
+  return `<div class="stack tight"><div class="line comboFilters">${select('facet', ['All combos', 'Useful', 'In hive', 'No missing traits', 'Needs mutation', 'No mutation', 'Undiscovered', 'Discovered'], facet, 'Combo filter')}${select('sort', ['Best fit', 'Fewest missing', 'Ability', 'Size', 'Name', ...(color(s) === 'Mixed' ? [] : ['Updated rank'])], sort, 'Sort combos')}</div>
  <small>${list.length} recipes · Drag onto the hive or tap the pattern.</small>
  ${
    list
@@ -146,5 +146,5 @@ function rawRankings() {
 function subpage() {
   if (page === 'Builds')
     return `<main class="sub"><div class="row"><h1>Builds</h1><div class="line wrap">${btn('import', 'Import', 'upload', 'outline')}${btn('snapshot', 'Save current', 'save', 'primary')}</div></div><div id="biglist" class="scroll catalog">${buildsList()}</div></main>`
-  return `<main class="sub"><div class="row"><h1>Astra rankings</h1><div class="line wrap">${search('cq', cq, 'Search recipes or effects')}${select('rankHive', ['Blue', 'Red', 'White'], rankHive, 'Reference hive')}${btn('rawCSV', 'All rankings', 'download', 'outline')}</div></div><div id="biglist" class="scroll pane">${rawRankings()}</div></main>`
+  return `<main class="sub"><div class="row"><h1>Combo rankings</h1><div class="line wrap">${search('cq', cq, 'Search recipes or effects')}${select('rankHive', ['Blue', 'Red', 'White'], rankHive, 'Reference hive')}${btn('reviewedCSV', 'Updated estimates', 'download', 'outline')}${btn('rawCSV', 'Original Astra CSV', 'download', 'outline')}</div></div><div id="biglist" class="scroll pane"><p class="pad">Astra baseline with Honeybro estimates for the 25 revised recipes. Ranks reflect the updated scores.</p>${rawRankings()}</div></main>`
 }

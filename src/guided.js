@@ -187,7 +187,7 @@ function comboPicker() {
   modal(
     'Combo priorities',
     `<div class="pickerTools">${search('comboTerm', '', 'Search combos, bees or effects')}${select('comboView', ['All combos', 'Custom priorities'], 'All combos', 'Filter priorities')}</div>
- <p class="pickerHelp">${color(state) === 'Mixed' ? 'Mixed uses mean Ability scores.' : '# shows Astra’s ' + color(state) + ' overall rank.'} Points reflect your settings. Require and Avoid are strict. Prefer breaks ties. These estimates assume the hive can trigger the effect.</p>
+ <p class="pickerHelp">${color(state) === 'Mixed' ? 'Mixed uses mean Ability scores.' : '# shows the updated ' + color(state) + ' overall rank.'} Points reflect your settings. Require and Avoid are strict. Prefer breaks ties. These estimates assume the hive can trigger the effect.</p>
  <div id="comboOptions" class="optionList"></div>`,
     () =>
       edit((t) => {
@@ -238,11 +238,11 @@ function comboContext(c, t) {
   if (capacity?.caps.some((field) => !capacityApplies(t, field)))
     return t.full ? 'Field capacity excluded for this field' : 'Capacity excluded'
   if (c.id === 'HC340') {
-    if (t.tool !== 'Tide Popper') return 'Needs Tide Popper'
+    if (t.tool !== 'Tide Popper') return 'Only capacity applies without Tide Popper'
     return `Tide Popper · ${catchRate(t)}% star catch`
   }
   if (c.id === 'HC339' && t.tool !== 'Dark Scythe') return 'Needs Dark Scythe'
-  if (c.id === 'HC505' && t.hat !== 'Diamond Mask') return 'Needs Diamond Mask'
+  if (c.id === 'HC505' && t.hat !== 'Diamond Mask') return 'Only conversion applies without Diamond Mask'
   if (c.id === 'HC488' && !t.goo) return 'Needs goo'
   if (value !== rating(c, t).Ability) return `Adjusted from ${rating(c, t).Ability} by farming settings`
   return ''
@@ -276,7 +276,7 @@ function comboPicks(t, d) {
   ${hasRank ? `<span class="astraRank">#${rank(h.id)}</span>` : ''}<div><b>${comboTag(active().findIndex((x) => x.id === h.id && x.cells === h.cells))}${esc(c.name)}</b>${notes.length ? '<small>' + esc(notes.join(' · ')) + '</small>' : ''}</div>
   <span>${h.value} pts</span></div>`
   }
-  return `<div class="rankedPicks"><div class="row"><h3>Combo picks</h3><small>${hasRank ? 'Astra · ' + color(t) + ' rank' : 'Mixed'} · Ability pts</small></div>
+  return `<div class="rankedPicks"><div class="row"><h3>Combo picks</h3><small>${hasRank ? 'Updated · ' + color(t) + ' rank' : 'Mixed'} · Ability pts</small></div>
  ${hint}${list.slice(0, 2).map(row).join('')}
  ${list.length > 2 ? `<details><summary>Show ${list.length - 2} more</summary>${list.slice(2).map(row).join('')}</details>` : ''}</div>`
 }

@@ -17,7 +17,7 @@ function recipe(id) {
  ${comboSources(c)}
  ${pollenAdjustment(c, s) && f.value ? `<p>Pollen stat adjustment · ${sign(roundPoints(pollenAdjustment(c, s)))} points included</p>` : ''}
  <p><b>${s.profile} ability · ${sign(f.value)}</b>${comboContext(c, s) ? ' · ' + esc(comboContext(c, s)) : ''}<br>${esc(r.note)}</p>
- <details><summary>Astra rankings & score</summary><div class="tablewrap"><table><tr><th>Hive</th><th>Rank</th><th>Ability</th><th>Synergy</th><th>Overall</th></tr>${Object.entries(
+ <details><summary>Updated rankings & score</summary><div class="tablewrap"><table><tr><th>Hive</th><th>Rank</th><th>Ability</th><th>Synergy</th><th>Overall</th></tr>${Object.entries(
    ratings[id],
  )
    .map(
@@ -26,7 +26,7 @@ function recipe(id) {
    )
    .join(
      '',
-   )}</table></div><p class="muted">Reference rankings · 22 Dec 2026. Fit score adds potential new gifted points and deducts 8 per missing copy and 4 per unconfirmed trait set from contextual ability. Final plans use whole-hive scoring.</p>${label('Ability override (−100 to 100, blank to reset)', num('override', s.overrides[id], -100, 100))}</details>
+   )}</table></div><p class="muted">Reference rankings · Astra with Honeybro estimates as of ${DATA.reviewDate}. Fit score adds potential new gifted points and deducts 8 per missing copy and 4 per unconfirmed trait set from contextual ability. Final plans use whole-hive scoring.</p>${label('Ability override (−100 to 100, blank to reset)', num('override', s.overrides[id], -100, 100))}</details>
  <div>${rewardImage(c)} Discovery reward · ${esc(reward(c))}</div>
  ${label('Arrange priority', select('pref', ['Normal', 'Prefer', 'Require', 'Avoid'], s.prefs[id] || 'Normal'))}
  <div class="line wrap">${btn('place:' + id, 'Place pattern', 'move', 'outline')}${alternatives.length ? btn('priority:' + id, s.priority.includes(id) ? 'Clear priority' : 'Prioritise overlap', 'zap', 'outline') : ''}${h ? btn('replace:' + id, 'Replace combo', 'shuffle', 'outline') : ''}</div>`,
@@ -132,10 +132,10 @@ function settings() {
  <h3>Moving bees</h3>${toggle('individual', individual, 'Move bees individually, even in combos')}${toggle('sourceView', sourceView, 'Show source order instead of the planned overlaps')}
  <p>Pick a bee and tap a cell to paint. Select an occupied cell to move it, or tap it twice to edit traits. Use arrow keys and Enter on the board. Escape clears a tool. Ctrl/⌘ Z undoes edits.</p>
  <p><b>Build</b> can replace unlocked bees. <b>Fill</b> protects manual placements by default. <b>Reorder</b> keeps your bee instances and existing planned combo IDs.</p>
- <div class="note"><b>Test data · 20 Dec 2026</b><br>204 recipes, 46 species, 45 beequips. Translation only, one combo per bee and one copy per recipe. In-game overlap rules and slot unlock order remain unverified. Matching letters and outlines show which bees form a combo. Hover over a bee to highlight its group. The initial Blue hive is an example.</div>
+ <div class="note"><b>Mixante · ${DATA.reviewDate}</b><br>204 recipes, 46 species, 45 beequips. Translation only, one combo per bee and one copy per recipe. In-game overlap rules and slot unlock order remain unverified. Matching letters and outlines show which bees form a combo. Hover over a bee to highlight its group. The initial Blue hive is an example.</div>
  <p>Combo data from <a href="https://hive-combos.mixante.workers.dev/" target="_blank" rel="noopener">mixante’s Hive Builder</a>, used with mixante’s permission per the original project. Gifted bonuses from the <a target="_blank" rel="noopener" href="https://beeswarmsimulatorwiki.com/wiki/gifted-bee/index.html">Gifted Bee table</a>. Bee faces, beequips and rewards use the supplied Hive Builder image links. Cached copies support offline use.</p>
  <p>Ability sources from the BSS Wiki · <a href="https://beeswarmsimulatorwiki.com/wiki/bees/" target="_blank" rel="noopener">Bees</a> · <a href="https://beeswarmsimulatorwiki.com/wiki/ability-tokens/" target="_blank" rel="noopener">Ability Tokens</a> · <a href="https://beeswarmsimulatorwiki.com/wiki/passive-abilities/" target="_blank" rel="noopener">Passive Abilities</a>.</p>
- <details><summary>Scoring & changes</summary><p>Planner scoring. All 612 Astra ratings joined by ID. Only adjusted combo effects and distinct gifted bonuses score. Combo preferences break ties. Preferred gifts can tip close choices without adding points to the score. Plans must meet every ability minimum and required gifted species. Optional pollen stats adjust direct additive bonuses. Each gifted species scores once using the planner’s colour ratings and the selected weight. See Gifted for all 46 values. A planned upgrade counts as completed. Unknown gifts and mutations earn no credit. Capacity and star contributions in mixed recipes are estimated from comparable effects or split across positive lines. Manual score overrides replace these adjustments. Search results are estimates.</p><p>Added ability minimums, protected Fill, Reorder, preview, undo and portable builds. Snapshot ${DATA.hash.slice(0, 10)}.</p></details>
+ <details><summary>Scoring & changes</summary><p>Planner scoring. Astra baseline with 25 reviewed recipes and estimated adjustments by Honeybro. Only adjusted combo effects and distinct gifted bonuses score. Combo preferences break ties. Preferred gifts can tip close choices without adding points to the score. Plans must meet every ability minimum and required gifted species. Optional pollen stats adjust direct additive bonuses. Each gifted species scores once using the planner’s colour ratings and the selected weight. See Gifted for all 46 values. A planned upgrade counts as completed. Unknown gifts and mutations earn no credit. Capacity and star contributions in mixed recipes are estimated from comparable effects or split across positive lines. Manual score overrides replace these adjustments. Search results are estimates.</p><p>Added ability minimums, protected Fill, Reorder, preview, undo and portable builds. Snapshot ${DATA.hash.slice(0, 10)}.</p></details>
  ${savedBefore ? btn('restore', 'Restore previous autosave', 'history', 'outline') : ''}`,
     () => {
       individual = $('individual').checked
@@ -338,7 +338,7 @@ function ranked(term = query, facetFilter = facet, sortBy = sort) {
           ? a.c.name.localeCompare(b.c.name)
           : sortBy === 'Fewest missing'
             ? a.missing.length - b.missing.length || a.traits.length - b.traits.length
-            : sortBy === 'Astra rank'
+            : sortBy === 'Updated rank'
               ? (rating(a.c, s).Overall_rank || 0) - (rating(b.c, s).Overall_rank || 0)
               : b.overall - a.overall,
   )

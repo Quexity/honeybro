@@ -1,6 +1,7 @@
 """Validate a mixante globals export and stage reviewable, structured changes."""
 import csv,hashlib,json,re,sys
 from pathlib import Path
+from rankings import reviewed
 D=Path(__file__).resolve().parents[1]/'data'
 def read(file): return json.loads(Path(file).read_text())
 def write(file,data):
@@ -62,7 +63,7 @@ def diff(old,new):
 def generate():
     src=read(D/'snapshot.json'); c=parse(src); g=src['globals']
     ratings={i:{} for i in c}
-    for row in csv.DictReader((D/'Hive_Overall.csv').open(encoding='utf-8-sig')):
+    for row in reviewed(D/'Hive_Overall.csv', c):
         i=row['ID']; col=row['Hive']
         check(col in ['Red','White','Blue'] and col not in ratings[i],i)
         ratings[i][col]={k:float(row[k]) for k in ('Ability','Size','Synergy','Overall','Overall_rank','Swaps','Ability_rank')}
@@ -80,7 +81,7 @@ def generate():
     skills=[k for group in producers.values() for k in group]
     check(len(skills)==len(set(skills)) and all(b=='*All' or b.lstrip('*') in bees for group in producers.values() for row in group.values() for b in row),'Invalid ability source')
     check(all(r['stat'] in skills for item in g['BEEQUIPS'].values() for r in item['stats'] if r['kind']=='ability'),'Unmapped beequip ability')
-    return dict(producers=producers,version=src['scrapedAt'][:10],hash=srcHash,bees=bees,combos=list(c.values()),gear=g['BEEQUIPS'],gift=gifts,giftRatings=points,legacy=read(D/'legacy.json'),ratings=ratings)
+    return dict(producers=producers,version='2026-12-20',reviewDate=src['scrapedAt'][:10],hash=srcHash,bees=bees,combos=list(c.values()),gear=g['BEEQUIPS'],gift=gifts,giftRatings=points,legacy=read(D/'legacy.json'),ratings=ratings)
 if __name__=='__main__':
     raw=read(sys.argv[1])
     new={k:raw[k] for k in ['globals','scrapedAt','url']}

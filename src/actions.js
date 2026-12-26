@@ -697,6 +697,9 @@ function act(action) {
         'image/svg+xml',
       )
       break
+    case 'reviewedCSV':
+      download('Honeybro_estimates.csv', reviewedCSV, 'text/csv')
+      break
     case 'rawCSV':
       download('Hive_Overall.csv', rawCSV, 'text/csv')
       break
